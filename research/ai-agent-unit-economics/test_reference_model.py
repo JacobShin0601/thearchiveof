@@ -40,6 +40,19 @@ class ReferenceTests(unittest.TestCase):
         self.assertIsNone(model.verified_outcome_cost(100, 0))
         self.assertEqual(model.verified_outcome_cost(100, 10), 10)
 
+    def test_break_even_thresholds_recalculate(self):
+        x = model.Inputs()
+        t = model.thresholds(x)
+        variants = [replace(x, adoption=t['adoption']),
+                    replace(x, eligible=t['eligibility']) if t['eligibility'] <= 1 else None,
+                    replace(x, success=t['success']) if 0 <= t['success'] <= 1 else None,
+                    replace(x, review_hours=t['max_review_hours']) if t['max_review_hours'] >= 0 else None,
+                    replace(x, variable_cost=t['max_variable_cost']) if t['max_variable_cost'] >= 0 else None,
+                    replace(x, realization=t['realization'])]
+        for variant in variants:
+            if variant is not None:
+                self.assertAlmostEqual(model.calculate(variant)['first_year_net'], 0, places=6)
+
     def test_cash_flow_and_irr(self):
         r = model.cash_flow(100, [60, 60], 0)
         self.assertEqual(r['npv'], 20)
