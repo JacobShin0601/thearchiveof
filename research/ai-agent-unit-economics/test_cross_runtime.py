@@ -51,6 +51,14 @@ class Parity(unittest.TestCase):
             else: self.assertAlmostEqual(p[a],j[b],delta=1e-10)
         for a,b in zip(p['years'],j['flows']): self.assertAlmostEqual(a['net_cash_flow'],b,delta=.001)
 
+    def test_conventional_irr_and_discounted_payback(self):
+        p=model.scenario(model.Inputs(),[20000]*5,[.6]*5,[30000000]*5,.10)
+        code="import('./src/lib/enterprise-ai-roi.mjs').then(m=>console.log(JSON.stringify(m.cashScenario(m.defaults,[60,60,60,60,60],.1,0,0))))"
+        result=subprocess.run(['node','-e',code],cwd=repo,check=True,capture_output=True,text=True)
+        j=json.loads(result.stdout)
+        self.assertAlmostEqual(p['irr'],j['irr'],delta=1e-10)
+        self.assertAlmostEqual(p['discounted_payback_years'],j['discountedPaybackYears'],delta=1e-10)
+
     def test_negative_capacity_is_deliberately_different(self):
         x=replace(model.Inputs(),review_hours=1)
         self.assertTrue(model.calculate(x)['negative_capacity_is_cash_assumed'])
