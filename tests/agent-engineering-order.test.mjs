@@ -8,7 +8,7 @@ const EXPECTED_PARTS = {
   execution: [3, 4, 5, 6],
   state: [7, 8, 9],
   safety: [10, 11, 12, 13, 14, 15],
-  delivery: [16, 17, 18, 19, 20, 21, 22],
+  delivery: [16, 17, 18, 19, 20, 21, 22, 23],
 };
 
 function frontmatterValue(source, field) {
@@ -34,9 +34,9 @@ function agentEngineeringPosts(directory) {
 const koreanPosts = agentEngineeringPosts('src/content/posts/ai');
 const englishPosts = agentEngineeringPosts('src/content/posts/en/ai');
 
-test('Agent Engineering has one continuous 22-article learning order', () => {
-  assert.equal(koreanPosts.length, 22);
-  assert.deepEqual(koreanPosts.map((post) => post.order), Array.from({ length: 22 }, (_, index) => index + 1));
+test('Agent Engineering has one continuous 23-article learning order', () => {
+  assert.equal(koreanPosts.length, 23);
+  assert.deepEqual(koreanPosts.map((post) => post.order), Array.from({ length: 23 }, (_, index) => index + 1));
 });
 
 test('Agent Engineering stages occupy contiguous article ranges', () => {
