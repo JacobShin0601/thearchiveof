@@ -1,0 +1,41 @@
+---
+title: "AI Agent 투자수익률 실험실"
+subtitle: "업무 시간, 검토, 실현율과 비용을 함께 계산하기"
+description: "가상의 업무량과 AI 운영비를 바꾸어 첫해 투자수익률을 계산합니다."
+publishedDate: 2026-12-04
+section: "Lab"
+subsection: "Experiments"
+contentType: "implementation"
+topics:
+  - enterprise-ai
+  - ai-agents
+primaryTopic: enterprise-ai
+tags:
+  - ai-roi
+  - agent-economics
+  - simulation
+author: "Jacob Shin"
+featured: false
+draft: false
+comments: true
+language: "ko"
+translationKey: "enterprise-ai-agent-roi-lab"
+freshness: periodic
+lastReviewed: 2026-12-04
+nextReviewDate: 2027-03-04
+---
+
+import AnswerBlock from '../../../components/AnswerBlock.astro';
+import EnterpriseAiRoiLab from '../../../components/interactive/EnterpriseAiRoiLab.astro';
+
+<AnswerBlock question="절약된 시간이 곧바로 수익이 될까?">
+아니다. 기본 가상 사례에서 연간 4,100시간의 여유가 생겨도 실현율 40%와 지정된 비용을 가정하면 첫해 ROI는 약 −16.3%다.
+</AnswerBlock>
+
+모든 숫자는 교육용 가정이며 특정 기업의 실제 성과나 업계 평균이 아니다. 기본값은 연간 업무 2만 건, 적용률 60%, 기존 처리 30분, 검토 5분, 실패 시 추가 처리 30분, 무수동 완료율 85%다. 연간 잠재 자원 가치는 2억 500만 원이고, 가정상 편익은 8,200만 원이다. 첫해 비용은 9,800만 원이다.
+
+<EnterpriseAiRoiLab language="ko" />
+
+회수기간은 매년 같은 순편익이 이어진다는 가정에 따른 단순 추정이다. 실현율은 증거에 따라 입력해야 하며, 여유시간은 감원이나 급여 절감을 뜻하지 않는다. 품질·정책을 만족한 최종 결과와 미처리 실패는 별도 추적해야 한다.
+
+[연구 원고 읽기](/ai/ax/ai-agent-unit-economics/)
