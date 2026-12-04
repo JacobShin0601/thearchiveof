@@ -1,0 +1,41 @@
+---
+title: "Enterprise AI Agent ROI Lab"
+subtitle: "Explore capacity, review, value realization, and cost"
+description: "Explore a fictional first-year AI business case and its assumptions."
+publishedDate: 2026-12-04
+section: "Lab"
+subsection: "Experiments"
+contentType: "implementation"
+topics:
+  - enterprise-ai
+  - ai-agents
+primaryTopic: enterprise-ai
+tags:
+  - ai-roi
+  - agent-economics
+  - simulation
+author: "Jacob Shin"
+featured: false
+draft: true
+comments: true
+language: "en"
+translationKey: "enterprise-ai-agent-roi-lab"
+freshness: periodic
+lastReviewed: 2026-12-04
+nextReviewDate: 2027-03-04
+---
+
+import AnswerBlock from '../../../../components/AnswerBlock.astro';
+import EnterpriseAiRoiLab from '../../../../components/interactive/EnterpriseAiRoiLab.astro';
+
+<AnswerBlock question="Does saved time automatically become profit?">
+No. In the fictional default, 4,100 hours of annual capacity and a 40% realization assumption still produce approximately −16.3% first-year ROI.
+</AnswerBlock>
+
+All values are fictional teaching assumptions, not company results or benchmarks. The default uses 20,000 annual tasks, 60% adoption, 30 minutes baseline, five minutes review, 30 minutes additional fallback, and 85% completion without fallback. Potential annual resource value is KRW 205 million; assumed benefit is KRW 82 million against KRW 98 million in first-year cost.
+
+<EnterpriseAiRoiLab language="en" />
+
+Payback assumes constant annual net benefits. The realization factor requires evidence; capacity is not a headcount or payroll reduction. Track verified final outcomes and unresolved failures separately.
+
+[Read the research article](/en/ai/ax/ai-agent-unit-economics/)

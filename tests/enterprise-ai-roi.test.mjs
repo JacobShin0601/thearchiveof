@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calculate, defaults} from '../src/lib/enterprise-ai-roi.mjs';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6, `${a} != ${b}`);
+test('fictional oracle and first-year reconciliation',()=>{
+ const r=calculate(defaults); near(r.n,12000); near(r.netHours,4100); near(r.potential,205000000); near(r.benefit,82000000); near(r.total,98000000); near(r.roi,-16/98); near(r.paybackMonths,12*50/34); near(r.breakEven,98/205);
+});
+test('zero costs, zero volume, negative capacity and infeasible threshold',()=>{
+ const z=calculate({...defaults,volume:0}); near(z.recurring,30000000); assert.equal(z.breakEven,null); assert.equal(z.paybackMonths,null);
+ const d=calculate({...defaults,review:60,realization:0}); assert.ok(d.netHours<0); assert.equal(d.roi,null); assert.equal(d.benefit,null);
+ const c=calculate({...defaults,initial:0,fixed:0,variable:0}); assert.equal(c.roi,null);
+ assert.ok(calculate({...defaults,initial:1e9}).breakEven>1);
+});
+test('input validation',()=>{for(const x of [{success:101},{wage:NaN},{volume:-1},{review:Infinity},{volume:1e308, wage:1e308}]) assert.throws(()=>calculate({...defaults,...x}),RangeError)});

@@ -1,0 +1,26 @@
+---
+interface Props { language?: 'ko' | 'en' }
+const { language = 'ko' } = Astro.props;
+const ko = language === 'ko';
+const layers = ko ? [
+  ['기술','품질·보안 기준을 충족하는가?'],
+  ['운영','검토와 재작업 후에도 실제 개선이 있는가?'],
+  ['경제','같은 결과의 자원 비용이 합리적인가?'],
+  ['재무','검증된 성과가 증분 현금흐름으로 이어지는가?'],
+  ['전략','확장성과 선택권을 확보하는가?'],
+] : [
+  ['Technical','Does it meet quality and control requirements?'],
+  ['Operational','Does it improve work after review and rework?'],
+  ['Economic','Is comparable outcome cost defensible?'],
+  ['Financial','Does verified value become incremental cash flow?'],
+  ['Strategic','Can the capability create scale and options?'],
+];
+---
+<figure class="ax-framework">
+  <figcaption>{ko ? 'AX 가치 실현 프레임워크 · 개념도' : 'AX value realization framework · conceptual'}</figcaption>
+  <ol>{layers.map(([name, question]) => <li><strong>{name}</strong><span>{question}</span></li>)}</ol>
+  <p>{ko ? '각 단계의 통과는 다음 단계의 결과를 보장하지 않습니다.' : 'Passing one layer does not guarantee the next.'}</p>
+</figure>
+<style>
+.ax-framework{margin:2rem 0;padding:1rem;border:1px solid var(--border,#888);border-radius:.8rem}.ax-framework figcaption{font-weight:700}.ax-framework ol{display:grid;gap:.5rem;padding-left:1.7rem}.ax-framework li{padding:.5rem .7rem;border-left:3px solid #447f95}.ax-framework strong,.ax-framework span{display:block}.ax-framework span,.ax-framework p{font-size:.9rem}
+</style>

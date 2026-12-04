@@ -1,0 +1,79 @@
+---
+interface Props { language?: 'ko' | 'en' }
+const { language = 'ko' } = Astro.props;
+const ko = language === 'ko';
+const fields = [
+  ['volume', '연간 전체 업무량 (건)', 'Annual task volume', 20000],
+  ['eligible', '적용 가능 업무 (%)', 'Eligible share (%)', 100],
+  ['adoption', '적용률 (%)', 'Adoption among eligible (%)', 60],
+  ['baseline', '기존 처리시간 (분)', 'Baseline time (minutes)', 30],
+  ['review', '건당 검토시간 (분)', 'Review time per task (minutes)', 5],
+  ['fallback', '실패 시 추가 수동 처리 (분)', 'Additional fallback time on failure (minutes)', 30],
+  ['success', '수동 대체 없이 완료 (%)', 'Completion without fallback (%)', 85],
+  ['wage', '시간당 총인건비 (원)', 'Loaded hourly wage (KRW)', 50000],
+  ['variable', '건당 AI 변동비 (원)', 'AI variable cost per task (KRW)', 1500],
+  ['realization', '가치 실현율 (%)', 'Realization factor (%)', 40],
+  ['initial', '초기 투자 (원)', 'Initial investment (KRW)', 50000000],
+  ['fixed', '연간 고정 운영비 (원)', 'Annual fixed operating cost (KRW)', 30000000],
+] as const;
+---
+<section class="roi-lab" data-roi-lab data-language={language}>
+  <h3>{ko ? 'AI 투자 가정 바꿔보기' : 'Explore the AI business case'}</h3>
+  <p>{ko ? '모든 수치는 가상입니다. 시간 절감이 급여 절감이나 현금흐름을 보장하지 않습니다.' : 'All figures are hypothetical. Time freed does not guarantee a payroll reduction or cash flow.'}</p>
+  <p>{ko ? '검토시간은 전체 적용 건마다, 추가 수동 처리시간은 실패한 건에만 발생합니다. 실현율은 긍정적인 여유 시간 중 실제 금전적 성과가 되는 비중에 대한 가정입니다.' : 'Review applies to every assisted task; fallback is additional time only on failure. The realization factor assumes how much positive capacity becomes financial value.'}</p>
+  <form data-roi-form>
+    <div class="inputs">{fields.map(([key, korean, english, value]) => <label>{ko ? korean : english}<input type="number" name={key} value={value} min="0" max={['eligible','adoption','success','realization'].includes(key) ? 100 : undefined} step="any" required /></label>)}</div>
+    <button type="reset">{ko ? '기본값으로 되돌리기' : 'Reset assumptions'}</button>
+  </form>
+  <p role="status" aria-live="polite" data-status></p>
+  <dl class="results" aria-live="polite">
+    <div><dt>{ko ? '적용 업무량' : 'Applied tasks'}</dt><dd data-output="n">12,000</dd></div>
+    <div><dt>{ko ? '순 여유시간' : 'Net capacity'}</dt><dd data-output="netHours">4,100 h</dd></div>
+    <div><dt>{ko ? '잠재 자원 가치' : 'Potential resource value'}</dt><dd data-output="potential">₩205,000,000</dd></div>
+    <div><dt>{ko ? '가정상 실현 편익' : 'Assumed realized benefit'}</dt><dd data-output="benefit">₩82,000,000</dd></div>
+    <div><dt>{ko ? '첫해 비용' : 'First-year cost'}</dt><dd data-output="total">₩98,000,000</dd></div>
+    <div><dt>{ko ? '첫해 ROI' : 'First-year ROI'}</dt><dd data-output="roi">−16.33%</dd></div>
+    <div><dt>{ko ? '연간 운영 순편익' : 'Annual operating net benefit'}</dt><dd data-output="operatingNet">₩34,000,000</dd></div>
+    <div><dt>{ko ? '단순 회수기간' : 'Simple payback'}</dt><dd data-output="paybackMonths">17.65 months</dd></div>
+    <div><dt>{ko ? '첫해 손익분기 실현율' : 'First-year break-even realization'}</dt><dd data-output="breakEven">47.80%</dd></div>
+  </dl>
+  <p class="note">{ko ? '실현율과 회수기간은 가정이며, 세금·운전자본·매출·위험 효과는 제외합니다. 음의 순 여유시간은 표시하되 추가 인건비가 실제 발생하는지 모르는 경우 ROI를 산출하지 않습니다.' : 'Realization and payback are assumptions; taxes, working capital, revenue and risk effects are excluded. Negative capacity is shown, but ROI is withheld without evidence of incremental labor expense.'}</p>
+</section>
+<script>
+  import { calculate } from '../../lib/enterprise-ai-roi.mjs';
+  document.querySelectorAll<HTMLElement>('[data-roi-lab]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-roi-form]');
+    if (!form) return;
+    const ko = root.dataset.language === 'ko';
+    const output = (key: string, value: string) => { const el = root.querySelector<HTMLElement>(`[data-output="${key}"]`); if (el) el.textContent = value; };
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    const money = (value: number | null) => value === null ? '—' : new Intl.NumberFormat('ko-KR', {style:'currency', currency:'KRW', maximumFractionDigits:0}).format(value);
+    const number = (value: number) => new Intl.NumberFormat(ko ? 'ko-KR' : 'en-US', {maximumFractionDigits:2}).format(value);
+    const update = () => {
+      try {
+        const entries = [...form.querySelectorAll<HTMLInputElement>('input')].map(i => [i.name, i.value === '' ? NaN : Number(i.value)]);
+        const r = calculate(Object.fromEntries(entries) as Parameters<typeof calculate>[0]);
+        output('n',number(r.n)); output('netHours',`${number(r.netHours)} h`); output('potential',money(r.potential)); output('benefit',money(r.benefit)); output('total',money(r.total)); output('operatingNet',money(r.operatingNet));
+        output('roi',r.roi === null ? '—' : `${number(r.roi*100)}%`); output('paybackMonths',r.paybackMonths === null ? (ko ? '회수 불가 / 미정' : 'No payback / undefined') : `${number(r.paybackMonths)} ${ko ? '개월' : 'months'}`); output('breakEven',r.breakEven === null ? '—' : `${number(r.breakEven*100)}%${r.breakEven>1 ? (ko ? ' (100% 초과)' : ' (above 100%)') : ''}`);
+        if (status) status.textContent = r.potential < 0 ? (ko ? '업무 시간이 증가합니다. 추가 현금 지출 확인 전 ROI를 산출하지 않습니다.' : 'Workload increases. ROI is withheld until incremental cash expense is known.') : '';
+      } catch {
+        root.querySelectorAll<HTMLElement>('[data-output]').forEach(el => el.textContent = '—');
+        if (status) status.textContent = ko ? '유효한 0 이상의 숫자를 입력하고 비율은 0~100으로 입력해 주세요.' : 'Enter finite nonnegative numbers and percentages between 0 and 100.';
+      }
+    };
+    form.addEventListener('submit', event => event.preventDefault());
+    form.addEventListener('input',update);
+    form.addEventListener('reset',() => setTimeout(update,0));
+    update();
+  });
+</script>
+<style>
+  .roi-lab {border:1px solid var(--border, #888);border-radius:1rem;padding:1.25rem;margin:2rem 0}
+  .inputs,.results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 14rem),1fr));gap:.8rem}
+  label {display:flex;flex-direction:column;gap:.25rem;font-size:.9rem}
+  input {font:inherit;padding:.5rem;border:1px solid #888;border-radius:.35rem;background:transparent;color:inherit;width:100%;box-sizing:border-box}
+  button {font:inherit;margin-top:1rem;padding:.5rem .8rem;cursor:pointer}
+  .results div {border:1px solid var(--border, #888);border-radius:.5rem;padding:.7rem;min-width:0}
+  dt {font-size:.85rem} dd {margin:.3rem 0 0;font-size:1.05rem;font-weight:700;overflow-wrap:anywhere}
+  .note {font-size:.9rem} [data-status] {font-weight:700}
+</style>
