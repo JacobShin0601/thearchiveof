@@ -24,18 +24,20 @@ function harness() {
   const outputMap=new Map();
   const output=(key)=>{if(!outputMap.has(key))outputMap.set(key,[{textContent:''},...(key==='roi'?[{textContent:''}]:[])]);return outputMap.get(key);};
   const status={textContent:''};
+  class Element { constructor(){this.children=[];this.style={};this.textContent='';this.className='';} append(...items){this.children.push(...items);} replaceChildren(...items){this.children=[...items];} setAttribute(){} }
+  const bridge=new Element();
   const root={
     dataset:{language:'ko'},
-    querySelector:(selector)=>selector==='[data-roi-form]'?form:selector==='[data-status]'?status:null,
+    querySelector:(selector)=>selector==='[data-roi-form]'?form:selector==='[data-status]'?status:selector==='[data-viz="bridge"]'?bridge:null,
     querySelectorAll:(selector)=>{if(selector==='[data-output]')return [...outputMap.values()].flat();if(selector==='[data-viz]')return [];const match=selector.match(/data-output="([^"]+)"/);return match?output(match[1]):[];},
   };
-  const document={querySelectorAll:()=>[root]};
+  const document={querySelectorAll:()=>[root],createElement:()=>new Element()};
   const source=readFileSync('src/components/interactive/EnterpriseAiRoiLab.astro','utf8');
   const script=source.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script,'component script exists');
   const compiled=ts.transpileModule(script,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   vm.runInNewContext(compiled,{document,HTMLInputElement:Input,require:()=>model,exports:{},setTimeout:fn=>fn()});
-  return {fields,sliders,handlers,select,selectHandlers,output};
+  return {fields,sliders,handlers,select,selectHandlers,output,bridge};
 }
 
 test('sliders and numeric fields stay synchronized and update both ROI readouts',()=>{
@@ -58,4 +60,15 @@ test('preset selection synchronizes sliders and annual assumptions',()=>{
   assert.equal(Number(h.fields.get('volume').value),model.presets.customer.volume);
   assert.equal(Number(h.fields.get('volume1').value),model.presets.customer.volume);
   assert.equal(Number(h.fields.get('year5').value),model.presets.customer.adoption);
+});
+
+test('value bridge updates when realization changes',()=>{
+  const h=harness();
+  const amount=i=>h.bridge.children[i].children[0].children[1].textContent;
+  const money=n=>new Intl.NumberFormat('ko-KR',{style:'currency',currency:'KRW',maximumFractionDigits:0}).format(n);
+  assert.deepEqual([0,1,2,3].map(amount),[205000000,82000000,-98000000,-16000000].map(money));
+  assert.match(h.bridge.children[3].className,/is-total/);
+  const realization=h.sliders.get('realization');realization.value='50';h.handlers.input({target:realization});
+  assert.equal(amount(1),money(102500000));
+  assert.equal(amount(3),money(4500000));
 });

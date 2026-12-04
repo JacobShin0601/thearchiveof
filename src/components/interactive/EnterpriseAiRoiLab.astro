@@ -71,7 +71,10 @@ const descriptions: Record<string, [string, string]> = {
         {fields.filter(([key]) => !sliderKeys.includes(key) && !['volume','review'].includes(key)).map(([key,korean,english,value]) => <label>{ko ? korean : english}<input type="number" inputmode="decimal" name={key} value={value} min="0" step="any" required /></label>)}
       </div>
     </details>
-    <button type="reset">{ko ? '기본값으로 되돌리기' : 'Reset assumptions'}</button>
+    <button type="reset" class="reset-control">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 11.5a8.5 8.5 0 1 0 2.3-5.8"/><path d="M3.5 4.8v4.5H8"/></svg>
+      <span>{ko ? '기본값으로 되돌리기' : 'Reset assumptions'}</span>
+    </button>
     <details>
       <summary>{ko ? '5년 현금흐름 시나리오' : 'Five-year cash-flow scenario'}</summary>
       <p>{ko ? '아래 연도별 가정은 위의 첫해 ROI 입력과 별도입니다. 업무량·적용률·비용을 입력하세요. 기타 편익과 추가 인건비는 매년 동일합니다.' : 'These annual inputs are separate from the basic first-year ROI above. Enter annual tasks, adoption and costs. Other benefits and additional paid labor remain constant each year.'}</p>
@@ -107,9 +110,20 @@ const descriptions: Record<string, [string, string]> = {
   </dl>
   <p>{ko ? '회수기간은 각 연도의 현금이 균등하게 발생한다고 가정해 보간합니다. IRR은 초기 투자 후 현금흐름이 모두 0 이상인 경우에만 계산합니다.' : 'Payback interpolates assuming cash accrues evenly within each year. IRR is calculated only when initial investment is followed by nonnegative annual cash flows.'}</p>
   <section class="sensitivity" aria-labelledby="sensitivity-heading">
-    <h4 id="sensitivity-heading">{ko ? '가치가 재무성과로 전환되는 과정' : 'From capacity to financial outcome'}</h4>
-    <p>{ko ? '기본 첫해 입력 기준이며, 실현율은 검증이 필요한 가정입니다.' : 'Uses the basic first-year inputs; realization is an assumption that needs verification.'}</p>
-    <div data-viz="bridge"><p>{ko ? '잠재 가치 2억 500만 원 → 가정상 편익 8,200만 원 → 첫해 비용 차감 후 −1,600만 원' : 'Potential KRW 205m → assumed benefit KRW 82m → after first-year cost −KRW 16m'}</p></div>
+    <div class="value-bridge">
+      <div class="value-bridge__intro">
+        <span class="value-bridge__eyebrow">{ko ? '첫해 가치 흐름' : 'First-year value bridge'}</span>
+        <h4 id="sensitivity-heading">{ko ? '가치가 재무성과로 전환되는 과정' : 'From capacity to financial outcome'}</h4>
+        <p>{ko ? '기본 첫해 입력 기준이며, 실현율은 검증이 필요한 가정입니다.' : 'Based on the basic first-year inputs; realization is an assumption that needs verification.'}</p>
+      </div>
+      <div data-viz="bridge" class="value-bridge__list">
+        <div class="bridge-row"><div class="bridge-row__header"><span>{ko ? '잠재 자원 가치' : 'Potential resource value'}</span><strong>₩205,000,000</strong></div><div class="bridge-row__track" aria-hidden="true"><span class="bridge-row__bar" style="width:100%"></span></div></div>
+        <div class="bridge-row"><div class="bridge-row__header"><span>{ko ? '가정상 편익' : 'Assumed benefit'}</span><strong>₩82,000,000</strong></div><div class="bridge-row__track" aria-hidden="true"><span class="bridge-row__bar" style="width:40%"></span></div></div>
+        <div class="bridge-row"><div class="bridge-row__header"><span>{ko ? '첫해 비용' : 'First-year cost'}</span><strong>−₩98,000,000</strong></div><div class="bridge-row__track" aria-hidden="true"><span class="bridge-row__bar is-negative" style="width:47.805%"></span></div></div>
+        <div class="bridge-row is-total"><div class="bridge-row__header"><span>{ko ? '첫해 순편익' : 'First-year net'}</span><strong>−₩16,000,000</strong></div><div class="bridge-row__track" aria-hidden="true"><span class="bridge-row__bar is-negative" style="width:7.805%"></span></div></div>
+      </div>
+      <p class="value-bridge__note">{ko ? '막대는 표시된 금액의 상대 크기입니다. 잠재 자원 가치는 곧바로 현금 절감을 뜻하지 않습니다.' : 'Bars show relative magnitudes. Potential resource value is not automatically cash savings.'}</p>
+    </div>
     <h4>{ko ? '실현율에 따른 첫해 ROI' : 'First-year ROI by realization factor'}</h4>
     <div data-viz="realization"><p>{ko ? '기본 실현율 40%에서 −16.33%입니다.' : 'At the default 40% realization, ROI is −16.33%.'}</p></div>
     <h4>{ko ? '성공률과 검토시간별 ROI' : 'ROI by completion rate and review time'}</h4>
@@ -147,7 +161,17 @@ const descriptions: Record<string, [string, string]> = {
           bridge.replaceChildren();
           const values: Array<[string, number | null]> = [[ko?'잠재 자원 가치':'Potential resource value',r.potential],[ko?'가정상 편익':'Assumed benefit',r.benefit],[ko?'첫해 비용':'First-year cost',-r.total],[ko?'첫해 순편익':'First-year net',r.net]];
           const scale=Math.max(1,...values.map(([,value])=>Math.abs(value ?? 0)));
-          values.forEach(([label,value])=>{const row=document.createElement('div');const text=document.createElement('span');text.textContent=`${label}: ${money(value)}`;const bar=document.createElement('span');bar.className=value!==null&&value<0?'cash-bar negative':'cash-bar';bar.style.width=`${value===null?0:Math.abs(value)/scale*100}%`;bar.setAttribute('aria-hidden','true');row.append(text,bar);bridge.append(row);});
+          values.forEach(([label,value],index)=>{
+            const row=document.createElement('div'); row.className=index===3?'bridge-row is-total':'bridge-row';
+            const header=document.createElement('div'); header.className='bridge-row__header';
+            const name=document.createElement('span'); name.textContent=label;
+            const amount=document.createElement('strong'); amount.textContent=money(value);
+            header.append(name,amount);
+            const track=document.createElement('div'); track.className='bridge-row__track'; track.setAttribute('aria-hidden','true');
+            const bar=document.createElement('span'); bar.className=value!==null&&value<0?'bridge-row__bar is-negative':'bridge-row__bar';
+            bar.style.width=`${value===null?0:Math.abs(value)/scale*100}%`;
+            track.append(bar); row.append(header,track); bridge.append(row);
+          });
         }
         const makeTable = (headers: string[], rows: string[][]) => {
           const table = document.createElement('table'); const head = document.createElement('thead'); const hr = document.createElement('tr');
@@ -255,10 +279,28 @@ const descriptions: Record<string, [string, string]> = {
   .roi-lab details > p {color:var(--muted);font-size:.82rem}
   .roi-lab fieldset {border:1px solid var(--line);padding:.8rem;min-width:0}
   .roi-lab fieldset label + label {margin-top:.6rem}
-  .roi-lab button {font:inherit;margin-top:1rem;padding:.65rem 1rem;min-height:2.75rem;color:var(--ink);background:var(--paper);border:1px solid var(--ink);cursor:pointer}
+  .roi-lab .reset-control {display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font:inherit;font-size:.82rem;font-weight:600;margin-top:1rem;padding:.55rem .9rem;min-height:2.75rem;color:var(--accent);background:transparent;border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:background-color .18s ease,border-color .18s ease}
+  .roi-lab .reset-control:hover {background:color-mix(in srgb,var(--accent) 8%,var(--paper));border-color:var(--accent)}
+  .roi-lab .reset-control svg {flex:none}
   .roi-lab .results > div {border:1px solid var(--line);padding:.7rem;min-width:0}
   .roi-lab .results dt {font-size:.8rem;color:var(--muted)} .roi-lab .results dd {margin:.25rem 0 0;font-size:1rem;font-weight:700;overflow-wrap:anywhere}
-  .roi-lab [data-viz="bridge"] > div {margin:.65rem 0}
+  .value-bridge {margin:1.6rem 0 2rem;padding:clamp(1.1rem,3vw,1.7rem);border:1px solid var(--line);border-top:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--paper))}
+  .value-bridge__eyebrow {display:block;color:var(--accent);font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .value-bridge__intro h4 {margin:.35rem 0;font-family:var(--serif-kr);font-size:clamp(1.15rem,3vw,1.4rem);line-height:1.35}
+  .value-bridge__intro p {margin:.35rem 0 1.1rem;color:var(--muted);font-size:.82rem}
+  .value-bridge__list {display:grid;gap:.85rem}
+  .value-bridge__list :global(.bridge-row) {min-width:0}
+  .value-bridge__list :global(.bridge-row__header) {display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
+  .value-bridge__list :global(.bridge-row__header span) {font-size:.84rem;color:var(--muted)}
+  .value-bridge__list :global(.bridge-row__header strong) {font-size:.96rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+  .value-bridge__list :global(.bridge-row__track) {height:.42rem;margin-top:.38rem;background:color-mix(in srgb,var(--line) 45%,transparent);overflow:hidden}
+  .value-bridge__list :global(.bridge-row__bar) {display:block;height:100%;background:var(--accent)}
+  .value-bridge__list :global(.bridge-row__bar.is-negative) {background:#b45d43}
+  .value-bridge__list :global(.bridge-row.is-total) {padding-top:.85rem;margin-top:.1rem;border-top:1px solid var(--line)}
+  .value-bridge__list :global(.bridge-row.is-total .bridge-row__header span) {color:var(--ink);font-weight:700}
+  .value-bridge__list :global(.bridge-row.is-total .bridge-row__header strong) {font-size:1.15rem}
+  .value-bridge .value-bridge__note {margin:1.15rem 0 0;padding-top:.8rem;border-top:1px solid var(--line);color:var(--muted);font-size:.75rem}
+  @media(max-width:420px) { .value-bridge__list :global(.bridge-row__header) {align-items:flex-start;flex-wrap:wrap;gap:.15rem .6rem} .value-bridge__list :global(.bridge-row__header strong) {margin-left:auto} }
   .table-scroll {overflow-x:auto}.sensitivity table {border-collapse:collapse;width:100%;min-width:18rem}.sensitivity th,.sensitivity td {padding:.4rem;text-align:right;border-bottom:1px solid var(--line)}.sensitivity th:first-child {text-align:left}
   .cash-chart ol {padding-left:1.6rem}.cash-chart li {margin:.5rem 0}.cash-bar {display:block;height:.4rem;background:#447f95;min-width:0}.cash-bar.negative {background:#b55243}
   .roi-lab .note {font-size:.82rem} [data-status] {font-weight:700}
