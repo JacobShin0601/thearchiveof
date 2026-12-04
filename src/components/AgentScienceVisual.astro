@@ -1,35 +1,52 @@
 ---
-interface Props { kind: 'boundary' | 'memory' | 'loop'; language: 'ko' | 'en'; }
+interface Props { kind: 'boundary' | 'memory' | 'loop'; language: 'ko' | 'en' }
 const { kind, language } = Astro.props;
 const ko = language === 'ko';
-const copy = {
-  boundary: ko ? {
-    eyebrow: '책임의 이동 · 개념도', title: '공통 인프라가 관리형으로 바뀌면', sub: '구현의 일부는 플랫폼으로 이동하지만 설계와 검증의 책임은 남는다.',
-    left: '직접 구축', right: '관리형 구성', dev: '개발자와 팀의 책임', platform: '플랫폼에 맡길 수 있는 부분',
-    a: ['에이전트 로직 · 업무 지식', '세션 · 이벤트 · 상태 저장', '메모리 파이프라인 · 평가 실행', '런타임 · 배포 운영'],
-    b: ['업무 설계 · 도구와 권한', '기억할 정보 · 스키마', '성공 기준 · 실험 설계'],
-    c: ['지원되는 세션과 이벤트 저장', '메모리·평가 실행 인프라', '관리형 런타임'], foot: '개념적인 책임 구분입니다. 실제 범위는 서비스·설정·운영 요구사항에 따라 다릅니다.'
-  } : {
-    eyebrow: 'Responsibility shifts · conceptual', title: 'What changes when infrastructure is managed?', sub: 'Some implementation moves to a platform. Design and verification remain with the team.',
-    left: 'Self-managed', right: 'Managed configuration', dev: 'Team responsibility', platform: 'Potential platform responsibility',
-    a: ['Agent logic · domain knowledge', 'Sessions · events · state storage', 'Memory pipeline · evaluation execution', 'Runtime · deployment operations'],
-    b: ['Task design · tools and permissions', 'What to remember · schema', 'Success criteria · experiment design'],
-    c: ['Supported session and event storage', 'Memory and evaluation infrastructure', 'Managed runtime'], foot: 'Conceptual boundaries; actual responsibilities depend on the service, configuration, and operating requirements.'
-  },
-  memory: ko ? { eyebrow:'메모리 설계 · 가상 사례', title:'하나의 선호, 서로 다른 표현', sub:'기본 언어는 영어. 단, 국내 기업 분석은 한국어.', left:'단일 필드', right:'맥락을 포함한 기억', dev:'정형', platform:'자연어 또는 혼합', a:['선호 언어: 한국어','예외가 기본값을 덮어쓸 수 있다'], b:['기본값: 영어','국내 기업 분석: 한국어'], c:['예외의 적용 범위를 검색하고 해석해야 한다'], foot:'가상의 사례입니다. 표현 방식의 우열은 실험을 통해 확인해야 합니다.' } : { eyebrow:'Memory design · fictional example', title:'One preference, different representations', sub:'English by default. Korean for Korean-company analyses.', left:'One field', right:'Context-aware memory', dev:'Structured', platform:'Natural language or hybrid', a:['Preferred language: Korean','An exception may overwrite the default'], b:['Default: English','Korean-company analysis: Korean'], c:['The exception must still be retrieved and interpreted'], foot:'Fictional example. The relative performance of representations requires evaluation.' },
-  loop: ko ? {eyebrow:'과학적 개선 · 제안',title:'행동을 관찰하고, 가설을 다시 세운다',sub:'구현과 실험은 하나의 반복 과정에서 서로를 보완한다.',left:'가설과 설계',right:'실행과 학습',dev:'연구 질문',platform:'측정과 수정',a:['어떤 기억이 필요한가?','업무 성공과 안전의 기준 정의'],b:['구성을 바꿔 동일 과제 실행','결과 · 트레이스 · 비용 수집'],c:['불확실성과 실패 유형 분석','새 가설을 세우고 다시 검증'],foot:'실험은 제안된 설계이며 실제 결과를 나타내지 않습니다.'} : {eyebrow:'Scientific improvement · proposed',title:'Observe behavior. Revise the hypothesis.',sub:'Engineering and experimentation reinforce each other in a continuous cycle.',left:'Hypothesis and design',right:'Execution and learning',dev:'Research question',platform:'Measure and revise',a:['Which memories are useful?','Define task success and safeguards'],b:['Run common tasks across configurations','Collect outcomes · traces · cost'],c:['Analyze uncertainty and failures','Revise and test the hypothesis'],foot:'A proposed experiment, not observed results.'}
-}[kind];
+const boundary = ko ? [
+  ['세션과 이벤트', '저장 인프라', '사용자 식별과 접근 권한'],
+  ['메모리', '저장과 조회 기능', '무엇을 기억하고 갱신할지'],
+  ['평가', '실행과 기록 환경', '무엇을 성공으로 볼지'],
+] : [
+  ['Sessions and events', 'Persistence infrastructure', 'User identity and authorization'],
+  ['Memory', 'Storage and retrieval', 'What to remember and update'],
+  ['Evaluation', 'Execution and recording', 'What counts as success'],
+];
+const loop = ko ? [
+  ['가설', '정형 메모리가 명시적인 선호를 더 잘 보존할 수 있다'],
+  ['구성', '메모리 없음 · 자연어 · 정형 · 혼합'],
+  ['실행', '같은 사용자 시나리오와 새 업무'],
+  ['관찰', '업무 결과 · 실패 · 지연 · 비용'],
+  ['분석', '어떤 조건에서 차이가 나타나는가?'],
+  ['다음 가설', '조건을 바꾸어 다시 검증'],
+] : [
+  ['Hypothesis', 'Structured memory may preserve explicit preferences'],
+  ['Configuration', 'No memory · natural language · structured · hybrid'],
+  ['Execution', 'Apply the same scenarios and new tasks'],
+  ['Observation', 'Outcomes · failures · latency · cost'],
+  ['Analysis', 'Under which conditions does a difference appear?'],
+  ['Next hypothesis', 'Revise the conditions and test again'],
+];
 ---
-<figure class="science-figure">
-  <figcaption><span class="eyebrow">{copy.eyebrow}</span><strong>{copy.title}</strong><span>{copy.sub}</span></figcaption>
-  <div class="panels">
-    <section class="panel"><span class="panel-label">{copy.left}</span><h4>{copy.dev}</h4><ul>{copy.a.map(item => <li>{item}</li>)}</ul></section>
-    <div class="bridge" aria-hidden="true">→</div>
-    <section class="panel panel-accent"><span class="panel-label">{copy.right}</span><h4>{kind === 'boundary' ? copy.dev : copy.platform}</h4><ul>{copy.b.map(item => <li>{item}</li>)}</ul><div class="split">{kind === 'boundary' && <strong>{copy.platform}</strong>}{copy.c.map(item => <span>{item}</span>)}</div></section>
-  </div>
-  <p class="foot">{copy.foot}</p>
-</figure>
+{kind === 'boundary' && <figure class="science-figure">
+  <figcaption><span class="eyebrow">{ko ? '책임의 이동 · 개념도' : 'Shifting responsibility · conceptual'}</span><strong>{ko ? '플랫폼이 맡는 일, 팀이 결정하는 일' : 'What the platform provides; what the team decides'}</strong><span>{ko ? '공통 인프라를 위임해도 설계와 검증은 남는다.' : 'Delegating common infrastructure leaves design and verification with the team.'}</span></figcaption>
+  <div class="responsibility-head" aria-hidden="true"><span>{ko ? '영역' : 'Area'}</span><span>{ko ? '플랫폼이 지원할 수 있는 일' : 'Potential platform support'}</span><span>{ko ? '팀이 결정해야 할 일' : 'Team decision'}</span></div>
+  <div class="responsibility-grid">{boundary.map(([area,platform,team]) => <div class="responsibility-row"><strong>{area}</strong><div><small>{ko?'플랫폼':'Platform'}</small><span>{platform}</span></div><div><small>{ko?'팀':'Team'}</small><span>{team}</span></div></div>)}</div>
+  <p class="foot">{ko?'개념적 구분입니다. 실제 지원과 책임은 제품·설정·운영 환경에 따라 달라집니다.':'A conceptual distinction. Actual support and responsibilities vary by product, configuration, and operating environment.'}</p>
+</figure>}
+{kind === 'memory' && <figure class="science-figure">
+  <figcaption><span class="eyebrow">{ko?'메모리 설계 · 가상 사례':'Memory design · fictional example'}</span><strong>{ko?'같은 대화, 다르게 남는 기억':'The same conversation, different memories'}</strong><span>{ko?'기본 선호와 예외를 무엇으로 표현할까?':'How can a default and an exception be represented?'}</span></figcaption>
+  <div class="conversation"><div><small>{ko?'첫 대화':'First conversation'}</small><p>{ko?'“투자 리서치는 영어로 작성해 줘.”':'“Write my investment research in English.”'}</p></div><div><small>{ko?'다음 대화':'Later conversation'}</small><p>{ko?'“국내 기업 분석은 한국어로 작성해 줘.”':'“Write analyses of Korean companies in Korean.”'}</p></div></div>
+  <div class="flow-label">{ko?'각 표현에 남는 정보':'Information retained by each representation'}</div>
+  <div class="memory-paths"><div class="memory-card"><small>{ko?'A · 단일 필드':'A · One field'}</small><code>preferred_language = Korean</code><p>{ko?'예외의 조건과 영어 기본값이 사라질 수 있다.':'The exception’s condition and English default may be lost.'}</p></div><div class="memory-card memory-card--context"><small>{ko?'B · 맥락을 보존하는 표현':'B · Context-preserving representation'}</small><strong>{ko?'기본: 영어':'Default: English'}</strong><strong>{ko?'국내 기업: 한국어':'Korean companies: Korean'}</strong><p>{ko?'조건을 보존하더라도 관련 기억을 검색하고 해석해야 한다.':'The relevant memory still needs to be retrieved and interpreted.'}</p></div></div>
+  <div class="next-task"><small>{ko?'새 요청':'New request'}</small><strong>{ko?'“미국 기업 NVIDIA를 분석해 줘.”':'“Analyze NVIDIA, a US company.”'}</strong><span>{ko?'기본 선호와 예외 중 무엇이 적용될까?':'Does the default or the exception apply?'}</span></div>
+  <p class="foot">{ko?'설명을 위한 가상 사례이며 특정 메모리 방식의 성능을 측정한 결과가 아닙니다.':'A fictional illustration, not a measured comparison of memory architectures.'}</p>
+</figure>}
+{kind === 'loop' && <figure class="science-figure">
+  <figcaption><span class="eyebrow">{ko?'Agent Science · 제안된 실험':'Agent Science · proposed experiment'}</span><strong>{ko?'질문에서 다시 질문으로':'From a question back to a better question'}</strong><span>{ko?'가설과 시스템 설계, 관찰과 분석이 반복해서 연결된다.':'Hypotheses, system design, observation, and analysis form an iterative cycle.'}</span></figcaption>
+  <ol class="loop-grid">{loop.map(([title,detail],i)=><li><span class="step">{String(i+1).padStart(2,'0')}</span><div><strong>{title}</strong><p>{detail}</p></div></li>)}</ol>
+  <p class="loop-return">{ko?'다시 실험하며 가설과 설계를 개선':'Repeat to refine the hypothesis and configuration'}</p>
+  <p class="foot">{ko?'실험 설계 예시이며 실제 수행 결과가 아닙니다.':'An experimental design illustration, not observed results.'}</p>
+</figure>}
 <style>
-.science-figure{margin:2.4rem 0;padding:clamp(1.1rem,3vw,2rem);border:1px solid var(--line,#c9c6bc);border-radius:16px;background:var(--paper-deep,#e8e4da);color:var(--ink,#1c201d)}
-figcaption{display:grid;gap:.35rem;margin-bottom:1.2rem}figcaption strong{font-size:1.35rem;line-height:1.3}figcaption span:last-child,.foot{font-size:.9rem;line-height:1.6;opacity:.82}.eyebrow,.panel-label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#39758a}.panels{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:1rem;align-items:stretch}.panel{padding:1rem;border:1px solid var(--line,#c9c6bc);border-radius:12px;background:var(--paper,#f2f0e9)}.panel-accent{border-top:4px solid #3b8a83}.panel h4{margin:.5rem 0 .75rem;font-size:1rem}.panel ul{margin:0;padding:0;list-style:none}.panel li{padding:.6rem 0;border-top:1px solid var(--line,#c9c6bc);font-size:.9rem;line-height:1.5}.bridge{align-self:center;font-size:1.5rem;color:#39758a}.split{display:grid;gap:.5rem;padding:.8rem;margin-top:.5rem;border-radius:8px;background:color-mix(in srgb,#3b8a83 12%,transparent);font-size:.85rem}.foot{margin:1rem 0 0}@media(max-width:650px){.panels{grid-template-columns:1fr}.bridge{transform:rotate(90deg);justify-self:center;line-height:1}}
+.science-figure{margin:2.4rem 0;padding:clamp(1.1rem,3vw,2rem);border:1px solid var(--line);border-top:3px solid var(--accent);background:var(--paper-deep);color:var(--ink);font-family:var(--sans);line-height:1.5}figcaption{display:grid;gap:.4rem;margin-bottom:1.3rem}figcaption strong{font-family:var(--serif-kr);font-size:clamp(1.25rem,3vw,1.6rem);line-height:1.35}figcaption span:last-child,.foot{font-size:.9rem;color:var(--muted)}.eyebrow,.conversation small,.memory-card small,.next-task small{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--accent)}.foot{margin:1.2rem 0 0}.responsibility-head,.responsibility-row{display:grid;grid-template-columns:.8fr 1fr 1fr;gap:.75rem;align-items:start}.responsibility-head{font-size:.75rem;font-weight:700;color:var(--muted);padding:.5rem}.responsibility-row{padding:.9rem .5rem;border-top:1px solid var(--line)}.responsibility-row strong{font-size:.95rem}.responsibility-row div{display:grid;gap:.2rem;font-size:.9rem}.responsibility-row small{display:none}.responsibility-row div:last-child{color:var(--accent);font-weight:700}.conversation,.memory-paths{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.conversation>div,.memory-card{padding:1rem;border:1px solid var(--line);background:var(--paper)}.conversation p,.memory-card p{font-size:.88rem;margin:.45rem 0 0}.flow-label{margin:1rem 0 .55rem;color:var(--muted);font-size:.8rem;font-weight:700}.memory-card{display:grid;align-content:start;gap:.45rem}.memory-card code{overflow-wrap:anywhere;font-size:.78rem}.memory-card--context{border-top:3px solid var(--accent)}.memory-card strong{font-size:.9rem}.next-task{display:grid;gap:.3rem;margin-top:.8rem;padding:1rem;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--paper))}.next-task strong{font-size:1rem}.next-task span{font-size:.85rem;color:var(--muted)}.loop-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;counter-reset:none}.loop-grid li{display:flex;gap:.65rem;min-width:0;padding:.8rem;border:1px solid var(--line);background:var(--paper)}.loop-grid .step{flex:none;color:var(--accent);font-size:.75rem;font-weight:700}.loop-grid strong{font-size:.9rem}.loop-grid p{margin:.3rem 0 0;color:var(--muted);font-size:.82rem}.loop-return{margin:.7rem 0 0;padding:.7rem;color:var(--accent);border-top:2px solid var(--accent);font-size:.85rem;font-weight:700}@media(max-width:650px){.responsibility-head{display:none}.responsibility-row{grid-template-columns:1fr 1fr;gap:.6rem}.responsibility-row>strong{grid-column:1/-1}.responsibility-row small{display:block;font-size:.75rem;color:var(--muted)}.conversation,.memory-paths{grid-template-columns:1fr}.loop-grid{grid-template-columns:1fr 1fr}}@media(max-width:380px){.loop-grid{grid-template-columns:1fr}}
 </style>
