@@ -1,0 +1,159 @@
+---
+interface Props {
+  variant: 'funnel' | 'cost' | 'example' | 'counterfactual';
+  language?: 'ko' | 'en';
+}
+const { variant, language = 'ko' } = Astro.props;
+const ko = language === 'ko';
+const operational = ko ? [
+  ['01', '이론상 절감', '모든 업무에 개선이 적용된다고 가정'],
+  ['02', '적용 가능 업무', '기술·정책상 처리할 수 있는 범위'],
+  ['03', '실제 사용', '적용 가능한 업무 중 실제 사용'],
+  ['04', '순 여유시간', '검토·실패·수동 처리를 차감'],
+] : [
+  ['01', 'Theoretical saving', 'Assumes improvement across all work'],
+  ['02', 'Eligible work', 'Tasks allowed by technical and policy constraints'],
+  ['03', 'Actual adoption', 'Eligible tasks where the system is used'],
+  ['04', 'Net capacity', 'After review, failures and manual fallback'],
+];
+const financial = ko ? [
+  ['05', '가치 전환', '외주비 감소·추가 생산 등에 연결'],
+  ['06', '재무 검증', '기준선과 실제 현금 영향을 확인'],
+] : [
+  ['05', 'Value conversion', 'Connect capacity to spending or additional output'],
+  ['06', 'Finance validation', 'Verify the baseline and cash impact'],
+];
+const costs = ko ? [
+  ['01', '실행', '모델 호출 · 검색 · 도구 · 재시도'],
+  ['02', '인프라', '컴퓨팅 · 저장 · 통합 · 모니터링'],
+  ['03', '사람', '검토 · 승인 · 예외 처리 · 재작업'],
+  ['04', '유지와 통제', '평가 · 보안 · 유지보수 · 교육'],
+] : [
+  ['01', 'Runtime', 'Model calls · retrieval · tools · retries'],
+  ['02', 'Infrastructure', 'Compute · storage · integration · monitoring'],
+  ['03', 'People', 'Review · approval · exceptions · rework'],
+  ['04', 'Lifecycle and controls', 'Evaluation · security · maintenance · training'],
+];
+const covered = 82 / 98 * 100;
+const gap = 16 / 98 * 100;
+---
+{variant === 'funnel' && (
+  <figure class="econ-visual econ-visual--journey">
+    <figcaption class="visual-head">
+      <span class="visual-kicker">{ko ? '가치 실현 과정 · 개념도' : 'Value realization · conceptual'}</span>
+      <strong>{ko ? '절감된 시간은 어떻게 성과가 될까?' : 'How does saved time become value?'}</strong>
+      <span>{ko ? '각 단계의 전환은 자동이 아닙니다.' : 'Each transition requires its own evidence.'}</span>
+    </figcaption>
+    <div class="journey-phase">
+      <div class="phase-heading"><span>A</span><strong>{ko ? '업무에서 확보한 시간' : 'Capacity created in the workflow'}</strong></div>
+      <ol class="journey-track">
+        {operational.map(([number, title, detail]) => <li><b>{number}</b><div><strong>{title}</strong><span>{detail}</span></div></li>)}
+      </ol>
+    </div>
+    <div class="phase-transition" aria-hidden="true"><span>↓</span></div>
+    <div class="journey-phase journey-phase--financial">
+      <div class="phase-heading"><span>B</span><strong>{ko ? '기업이 확인한 재무성과' : 'Financial value the company can verify'}</strong></div>
+      <ol class="journey-track" start="5">
+        {financial.map(([number, title, detail]) => <li><b>{number}</b><div><strong>{title}</strong><span>{detail}</span></div></li>)}
+      </ol>
+    </div>
+    <p class="visual-foot">{ko ? '단계와 순서는 개념적 설명이며, 실제 전환율이나 업계 평균이 아닙니다.' : 'This is a conceptual sequence, not measured conversion rates or industry averages.'}</p>
+  </figure>
+)}
+{variant === 'cost' && (
+  <figure class="econ-visual econ-visual--cost">
+    <figcaption class="visual-head">
+      <span class="visual-kicker">{ko ? '전체 업무 비용 · 개념도' : 'Full workflow cost · conceptual'}</span>
+      <strong>{ko ? '토큰 가격에서 멈추지 않기' : 'Look beyond token prices'}</strong>
+      <span>{ko ? '업무를 끝내는 데 필요한 자원을 함께 봅니다.' : 'Account for all resources needed to complete the work.'}</span>
+    </figcaption>
+    <div class="cost-map">
+      <div class="cost-core"><small>{ko ? '보이는 비용' : 'Visible cost'}</small><strong>{ko ? '토큰·모델 호출' : 'Tokens and model calls'}</strong></div>
+      <div class="cost-connector" aria-hidden="true"></div>
+      <ul class="cost-list">{costs.map(([number,title,detail]) => <li><span class="cost-number">{number}</span><div><strong>{title}</strong><small>{detail}</small></div></li>)}</ul>
+    </div>
+    <div class="outcome-rule">
+      <span>{ko ? '비교 기준' : 'Compare on'}</span>
+      <strong>{ko ? '전체 자원 비용 ÷ 검증된 업무 결과' : 'Full resource cost ÷ verified outcomes'}</strong>
+    </div>
+    <p class="visual-foot">{ko ? '토큰은 실행 비용에 포함됩니다. 도식의 크기는 비용 비율이 아니며, 실제 현금 지출 변화는 별도로 확인합니다.' : 'Tokens are part of runtime cost. The layout does not depict cost shares; verify cash spending separately.'}</p>
+  </figure>
+)}
+{variant === 'example' && (
+  <figure class="econ-visual econ-visual--example">
+    <figcaption class="visual-head">
+      <span class="visual-kicker">{ko ? '첫해 사업성 · 가상 사례' : 'First-year business case · fictional'}</span>
+      <strong>{ko ? '시간을 절약해도 첫해 ROI는 마이너스일 수 있다' : 'Time savings can coexist with negative first-year ROI'}</strong>
+      <span>{ko ? '실제 기업 데이터나 업계 평균이 아닙니다.' : 'Not actual company data or an industry benchmark.'}</span>
+    </figcaption>
+    <div class="example-conversion">
+      <div><span>{ko ? '잠재 자원 가치' : 'Potential resource value'}</span><strong>{ko ? '2억 500만 원' : 'KRW 205m'}</strong><small>{ko ? '4,100시간 × 시간당 5만 원' : '4,100 hours × KRW 50,000/hour'}</small></div>
+      <div class="example-factor"><small>{ko ? '가정한 실현율' : 'Assumed realization'}</small><strong>40%</strong><span aria-hidden="true">→</span></div>
+      <div><span>{ko ? '가정상 재무 편익' : 'Assumed financial benefit'}</span><strong>{ko ? '8,200만 원' : 'KRW 82m'}</strong><small>{ko ? '잠재 가치 × 40%' : 'Potential value × 40%'}</small></div>
+    </div>
+    <div class="comparison-title"><strong>{ko ? '첫해 편익과 비용 비교' : 'First-year benefit versus cost'}</strong><span>{ko ? '비용 9,800만 원을 기준으로 표시' : 'Scaled to the KRW 98m cost'}</span></div>
+    <div class="comparison-bar" aria-hidden="true"><span class="comparison-bar__covered" style={'width:' + covered + '%'}></span><span class="comparison-bar__gap" style={'width:' + gap + '%'}></span></div>
+    <div class="comparison-legend"><span><i class="legend-mark legend-mark--benefit" aria-hidden="true"></i>{ko ? '편익 8,200만 원' : 'Benefit KRW 82m'}</span><span><i class="legend-mark legend-mark--gap" aria-hidden="true"></i>{ko ? '차이 −1,600만 원' : 'Shortfall −KRW 16m'}</span></div>
+    <div class="example-result"><span>{ko ? '첫해 ROI' : 'First-year ROI'}</span><strong>−16.3%</strong><small>{ko ? '(8,200만 − 9,800만) ÷ 9,800만' : '(82m − 98m) ÷ 98m'}</small></div>
+    <p class="visual-foot">{ko ? '실현율은 검증이 필요한 가정입니다. 검토·수동 처리 시간은 순 여유시간에 이미 반영했습니다.' : 'Realization is an assumption to validate. Review and fallback are already deducted from net capacity.'}</p>
+  </figure>
+)}
+{variant === 'counterfactual' && (
+  <figure class="econ-visual econ-visual--counterfactual">
+    <figcaption class="visual-head">
+      <span class="visual-kicker">{ko ? '효과 측정 · 가상 사례' : 'Impact measurement · fictional'}</span>
+      <strong>{ko ? '가격이 내렸다면, AI의 성과일까?' : 'If prices fall, did AI create the gain?'}</strong>
+      <span>{ko ? '같은 기간의 하락률을 비교합니다.' : 'Compare the declines over the same period.'}</span>
+    </figcaption>
+    <div class="decline-chart">
+      <div class="decline-row"><div class="decline-label"><strong>{ko ? '실제 구매 가격' : 'Actual purchase price'}</strong><span>−5%</span></div><div class="decline-track" aria-hidden="true"><span style="width:50%"></span></div></div>
+      <div class="decline-row"><div class="decline-label"><strong>{ko ? '시장 벤치마크' : 'Market benchmark'}</strong><span>−7%</span></div><div class="decline-track" aria-hidden="true"><span class="decline-benchmark" style="width:70%"></span></div></div>
+      <div class="decline-axis"><span>0%</span><span>{ko ? '10% 하락' : '10% decline'}</span></div>
+    </div>
+    <div class="counterfactual-callout"><strong>{ko ? '여기서 AI 효과를 확정할 수는 없습니다.' : 'The AI effect cannot be established yet.'}</strong><span>{ko ? '계약 시점, 품질, 물량, 환율과 운임을 맞춘 반사실이 필요합니다.' : 'Align contract timing, quality, volume, FX and freight before estimating the counterfactual.'}</span></div>
+    <p class="visual-foot">{ko ? '두 하락률의 차이를 AI의 이익이나 손실로 단정하지 않습니다.' : 'The difference is not automatically an AI gain or loss.'}</p>
+  </figure>
+)}
+<style>
+  .econ-visual { --visual-accent:var(--accent); margin:2.2rem 0; padding:clamp(1rem,3.5vw,1.8rem); border:1px solid var(--line); border-top:3px solid var(--ink); background:var(--paper); color:var(--ink); font-family:var(--sans); line-height:1.48; overflow:hidden; }
+  .visual-head { display:grid; gap:.35rem; margin:0 0 1.4rem; }
+  .visual-kicker { color:var(--accent); font-size:.7rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
+  .visual-head > strong { font-family:var(--serif-kr); font-size:clamp(1.12rem,3vw,1.45rem); line-height:1.35; letter-spacing:-.02em; }
+  .visual-head > span:last-child, .visual-foot { color:var(--muted); font-size:.8rem; }
+  .econ-visual .visual-foot { margin:1.15rem 0 0; padding-top:.8rem; border-top:1px solid var(--line); }
+  .phase-heading { display:flex; align-items:center; gap:.6rem; margin-bottom:.5rem; }
+  .phase-heading > span { display:grid; place-items:center; width:1.7rem; height:1.7rem; background:var(--ink); color:var(--paper); font-weight:800; font-size:.75rem; }
+  .phase-heading strong { font-size:.89rem; }
+  .journey-track { list-style:none; margin:0; padding:0 0 0 .82rem; border-left:1px solid var(--line); }
+  .journey-track li { display:grid; grid-template-columns:2.2rem minmax(0,1fr); gap:.4rem; align-items:start; padding:.5rem 0 .6rem; }
+  .journey-track li b { color:var(--accent); font-size:.77rem; font-variant-numeric:tabular-nums; }
+  .journey-track li strong,.journey-track li span { display:block; }
+  .journey-track li strong {font-size:.89rem} .journey-track li span {color:var(--muted);font-size:.8rem}
+  .phase-transition { height:1.9rem; display:flex; align-items:center; padding-left:.55rem; color:var(--accent); font-size:1.15rem; }
+  .journey-phase--financial { background:color-mix(in srgb,var(--accent) 8%,var(--paper)); padding:.8rem .8rem .35rem; }
+  .cost-map { display:grid; grid-template-columns:minmax(0,.8fr) 2.1rem minmax(0,1.2fr); align-items:center; }
+  .cost-core { padding:1rem .7rem; border:1px solid var(--ink); text-align:center; }
+  .cost-core small,.cost-core strong {display:block}.cost-core small {color:var(--muted);font-size:.72rem}.cost-core strong {margin-top:.3rem;font-size:.92rem}
+  .cost-connector {height:1px;background:var(--line)}
+  .cost-list { list-style:none; margin:0; padding:0; border-left:1px solid var(--line); }
+  .cost-list li { display:flex; gap:.55rem; padding:.4rem 0 .4rem .7rem; border-bottom:1px solid var(--line); }
+  .cost-list li:last-child {border-bottom:0}.cost-number {color:var(--accent);font-weight:800;font-size:.7rem;padding-top:.15rem}
+  .cost-list strong,.cost-list small {display:block}.cost-list strong {font-size:.85rem}.cost-list small {color:var(--muted);font-size:.74rem}
+  .outcome-rule {margin-top:1.1rem;padding:.8rem;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--paper))}
+  .outcome-rule span,.outcome-rule strong {display:block}.outcome-rule span {font-size:.72rem;color:var(--muted)}.outcome-rule strong {font-size:.86rem}
+  .example-conversion {display:grid;grid-template-columns:minmax(0,1fr) minmax(4rem,.55fr) minmax(0,1fr);gap:.8rem;align-items:center}
+  .example-conversion > div:first-child,.example-conversion > div:last-child {padding:.8rem 0;border-top:2px solid var(--line);border-bottom:1px solid var(--line)}
+  .example-conversion span,.example-conversion strong,.example-conversion small {display:block}.example-conversion span {font-size:.75rem;color:var(--muted)}
+  .example-conversion strong {font-size:clamp(1rem,3.2vw,1.4rem);font-variant-numeric:tabular-nums}.example-conversion small {font-size:.72rem;color:var(--muted)}
+  .example-factor {text-align:center}.example-factor small {font-size:.7rem;color:var(--muted)}.example-factor strong {color:var(--accent);font-size:1.3rem}.example-factor span {color:var(--accent);font-size:1.1rem}
+  .comparison-title {display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin:1.5rem 0 .5rem}.comparison-title strong {font-size:.85rem}.comparison-title span {color:var(--muted);font-size:.72rem}
+  .comparison-bar {display:flex;width:100%;height:1.15rem;background:var(--paper-deep)}.comparison-bar__covered {background:var(--accent)}.comparison-bar__gap {background:#ad6951}
+  .comparison-legend {display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;margin-top:.5rem;font-size:.75rem}.comparison-legend span {display:flex;align-items:center;gap:.35rem}
+  .legend-mark {width:.55rem;height:.55rem;display:inline-block}.legend-mark--benefit {background:var(--accent)}.legend-mark--gap {background:#ad6951}
+  .example-result {display:flex;align-items:baseline;gap:.65rem;flex-wrap:wrap;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line)}.example-result span {font-size:.8rem}.example-result strong {font-size:1.45rem;color:#984d38}.example-result small {color:var(--muted);font-size:.72rem}
+  .decline-chart {display:grid;gap:.9rem}.decline-label {display:flex;justify-content:space-between;gap:.5rem;font-size:.86rem}.decline-label span {font-weight:800;font-variant-numeric:tabular-nums}
+  .decline-track {height:.7rem;margin-top:.35rem;background:var(--paper-deep)}.decline-track > span {display:block;height:100%;background:var(--accent)}.decline-track > .decline-benchmark {background:#857568}
+  .decline-axis {display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:.25rem;color:var(--muted);font-size:.7rem}
+  .counterfactual-callout {margin-top:1.2rem;padding:.8rem 0 .8rem .85rem;border-left:3px solid #ad6951}.counterfactual-callout strong,.counterfactual-callout span {display:block}.counterfactual-callout strong {font-size:.88rem}.counterfactual-callout span {margin-top:.3rem;color:var(--muted);font-size:.79rem}
+  @media(max-width:520px) { .cost-map {grid-template-columns:1fr}.cost-core {text-align:left}.cost-connector {height:1rem;width:1px;margin-left:1rem}.cost-list {margin-left:1rem}.example-conversion {grid-template-columns:1fr}.example-conversion > div:first-child,.example-conversion > div:last-child {padding:.7rem 0}.example-factor {display:flex;justify-content:center;align-items:center;gap:.5rem}.example-factor strong {font-size:1.1rem}.example-factor span {transform:rotate(90deg)}.visual-head > strong {font-family:var(--serif-kr)} }
+</style>
