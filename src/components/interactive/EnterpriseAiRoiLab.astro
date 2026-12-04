@@ -98,6 +98,7 @@ const fields = [
     const number = (value: number) => new Intl.NumberFormat(ko ? 'ko-KR' : 'en-US', {maximumFractionDigits:2}).format(value);
     const update = () => {
       try {
+        if (!form.checkValidity()) throw new RangeError('Invalid inputs');
         const entries = [...form.querySelectorAll<HTMLInputElement>('input')].map(i => [i.name, i.value === '' ? NaN : Number(i.value)]);
         const all = Object.fromEntries(entries);
         const r = calculate(all as Parameters<typeof calculate>[0]);
