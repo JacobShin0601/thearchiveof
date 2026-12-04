@@ -16,11 +16,28 @@ const fields = [
   ['initial', '초기 투자 (원)', 'Initial investment (KRW)', 50000000],
   ['fixed', '연간 고정 운영비 (원)', 'Annual fixed operating cost (KRW)', 30000000],
 ] as const;
+const sliderKeys = ['eligible', 'adoption', 'success', 'realization'];
+const descriptions: Record<string, [string, string]> = {
+  eligible: ['전체 업무 중 적용할 수 있는 비율', 'Share of total work the system can handle'],
+  adoption: ['적용 가능한 업무 중 실제 사용하는 비율', 'Share of eligible work actually using AI'],
+  success: ['사람의 추가 처리 없이 완료되는 비율', 'Share completed without manual fallback'],
+  realization: ['여유시간의 가치 중 금전적 성과로 연결되는 가정', 'Assumed share of capacity converted to financial value'],
+};
 ---
 <section class="roi-lab" data-roi-lab data-language={language}>
   <h3>{ko ? 'AI 투자 가정 바꿔보기' : 'Explore the AI business case'}</h3>
   <p>{ko ? '모든 수치는 가상입니다. 시간 절감이 급여 절감이나 현금흐름을 보장하지 않습니다.' : 'All figures are hypothetical. Time freed does not guarantee a payroll reduction or cash flow.'}</p>
   <p>{ko ? '검토시간은 전체 적용 건마다, 추가 수동 처리시간은 실패한 건에만 발생합니다. 실현율은 긍정적인 여유 시간 중 실제 금전적 성과가 되는 비중에 대한 가정입니다.' : 'Review applies to every assisted task; fallback is additional time only on failure. The realization factor assumes how much positive capacity becomes financial value.'}</p>
+  <div class="roi-overview">
+    <div class="roi-overview__hero"><span>{ko ? '가정에 따른 첫해 ROI' : 'Assumed first-year ROI'}</span><strong data-output="roi" aria-live="polite">−16.33%</strong><small>{ko ? '가상 사례 · (편익 − 비용) ÷ 비용' : 'Illustrative · (benefit − cost) ÷ cost'}</small></div>
+    <dl class="roi-overview__metrics">
+      <div><dt>{ko ? '가정상 재무 편익' : 'Assumed benefit'}</dt><dd data-output="benefit">₩82,000,000</dd></div>
+      <div><dt>{ko ? '첫해 투자·운영 비용' : 'First-year cost'}</dt><dd data-output="total">₩98,000,000</dd></div>
+      <div><dt>{ko ? '연간 순 여유시간' : 'Annual net capacity'}</dt><dd data-output="netHours">4,100 h</dd></div>
+    </dl>
+  </div>
+  <p role="status" aria-live="polite" data-status></p>
+  <noscript><p>{ko ? '가정을 바꿔 계산하려면 JavaScript가 필요합니다. 위의 기본 사례는 가상 수치입니다.' : 'Enable JavaScript to recalculate the fictional default scenario.'}</p></noscript>
   <form data-roi-form>
     <label>{ko ? '가상 사례 선택' : 'Fictional example'}
       <select data-preset>
@@ -33,7 +50,27 @@ const fields = [
       </select>
     </label>
     <p>{ko ? '예시는 비교를 위한 가상 숫자이며 업종 평균이나 투자 추천이 아닙니다.' : 'These are invented comparisons, not industry averages or investment advice.'}</p>
-    <div class="inputs">{fields.map(([key, korean, english, value]) => <label>{ko ? korean : english}<input type="number" name={key} value={value} min="0" max={['eligible','adoption','success','realization'].includes(key) ? 100 : undefined} step="any" required /></label>)}</div>
+    <div class="assumptions-header"><div><span class="section-kicker">{ko ? '직접 바꿔보기' : 'Explore the assumptions'}</span><h4>{ko ? '성과를 바꾸는 네 가지 비율' : 'Four drivers of value'}</h4></div><p>{ko ? '슬라이더를 움직이거나 숫자를 직접 입력하세요.' : 'Drag a slider or enter a precise value.'}</p></div>
+    <div class="slider-grid">
+      {fields.filter(([key]) => sliderKeys.includes(key)).map(([key, korean, english, value]) => <div class="slider-control">
+        <div class="slider-control__heading"><label for={`roi-slider-${language}-${key}`}>{ko ? korean : english}</label><small>{ko ? descriptions[key][0] : descriptions[key][1]}</small></div>
+        <div class="slider-control__inputs">
+          <input id={`roi-slider-${language}-${key}`} type="range" data-slider={key} min="0" max="100" step="any" value={value} />
+          <div class="slider-number"><input type="number" inputmode="decimal" name={key} value={value} min="0" max="100" step="any" aria-label={ko ? `${korean} 직접 입력` : `${english} direct input`} required /><span aria-hidden="true">%</span></div>
+        </div>
+        <div class="slider-control__scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+      </div>)}
+    </div>
+    <div class="roi-inline"><span>{ko ? '현재 첫해 ROI' : 'Current first-year ROI'}</span><strong data-output="roi">−16.33%</strong></div>
+    <div class="inputs key-inputs">
+      {fields.filter(([key]) => ['volume','review'].includes(key)).map(([key,korean,english,value]) => <label>{ko ? korean : english}<input type="number" inputmode="decimal" name={key} value={value} min="0" step="any" required /></label>)}
+    </div>
+    <details class="assumption-details">
+      <summary>{ko ? '시간·비용 가정 자세히 조정' : 'Adjust time and cost assumptions'}</summary>
+      <div class="inputs">
+        {fields.filter(([key]) => !sliderKeys.includes(key) && !['volume','review'].includes(key)).map(([key,korean,english,value]) => <label>{ko ? korean : english}<input type="number" inputmode="decimal" name={key} value={value} min="0" step="any" required /></label>)}
+      </div>
+    </details>
     <button type="reset">{ko ? '기본값으로 되돌리기' : 'Reset assumptions'}</button>
     <details>
       <summary>{ko ? '5년 현금흐름 시나리오' : 'Five-year cash-flow scenario'}</summary>
@@ -52,18 +89,17 @@ const fields = [
       </div>
     </details>
   </form>
-  <p role="status" aria-live="polite" data-status></p>
-  <dl class="results" aria-live="polite">
-    <div><dt>{ko ? '적용 업무량' : 'Applied tasks'}</dt><dd data-output="n">12,000</dd></div>
-    <div><dt>{ko ? '순 여유시간' : 'Net capacity'}</dt><dd data-output="netHours">4,100 h</dd></div>
-    <div><dt>{ko ? '잠재 자원 가치' : 'Potential resource value'}</dt><dd data-output="potential">₩205,000,000</dd></div>
-    <div><dt>{ko ? '가정상 실현 편익' : 'Assumed realized benefit'}</dt><dd data-output="benefit">₩82,000,000</dd></div>
-    <div><dt>{ko ? '첫해 비용' : 'First-year cost'}</dt><dd data-output="total">₩98,000,000</dd></div>
-    <div><dt>{ko ? '첫해 ROI' : 'First-year ROI'}</dt><dd data-output="roi">−16.33%</dd></div>
-    <div><dt>{ko ? '연간 운영 순편익' : 'Annual operating net benefit'}</dt><dd data-output="operatingNet">₩34,000,000</dd></div>
-    <div><dt>{ko ? '단순 회수기간' : 'Simple payback'}</dt><dd data-output="paybackMonths">17.65 months</dd></div>
-    <div><dt>{ko ? '첫해 손익분기 실현율' : 'First-year break-even realization'}</dt><dd data-output="breakEven">47.80%</dd></div>
-  </dl>
+  <details class="secondary-results">
+    <summary>{ko ? '계산 결과 자세히 보기' : 'See the calculation details'}</summary>
+    <dl class="results">
+      <div><dt>{ko ? '적용 업무량' : 'Applied tasks'}</dt><dd data-output="n">12,000</dd></div>
+      <div><dt>{ko ? '잠재 자원 가치' : 'Potential resource value'}</dt><dd data-output="potential">₩205,000,000</dd></div>
+      <div><dt>{ko ? '연간 운영 순편익' : 'Annual operating net benefit'}</dt><dd data-output="operatingNet">₩34,000,000</dd></div>
+      <div><dt>{ko ? '단순 회수기간' : 'Simple payback'}</dt><dd data-output="paybackMonths">{ko ? '17.65개월' : '17.65 months'}</dd></div>
+      <div><dt>{ko ? '첫해 손익분기 실현율' : 'First-year break-even realization'}</dt><dd data-output="breakEven">47.80%</dd></div>
+    </dl>
+  </details>
+  <p class="scenario-context">{ko ? '5년 결과는 별도의 연도별 가정으로 계산합니다. 위의 5년 현금흐름 시나리오에서 조정할 수 있습니다.' : 'Five-year results use separate annual assumptions, adjustable in the cash-flow scenario above.'}</p>
   <p><strong>{ko ? '5년 순현재가치 (NPV): ' : 'Five-year NPV: '}</strong><span data-output="npv">₩78,886,750</span></p>
   <dl class="results" aria-live="polite">
     <div><dt>{ko ? '5년 IRR' : 'Five-year IRR'}</dt><dd data-output="irr">—</dd></div>
@@ -92,14 +128,14 @@ const fields = [
     const form = root.querySelector<HTMLFormElement>('[data-roi-form]');
     if (!form) return;
     const ko = root.dataset.language === 'ko';
-    const output = (key: string, value: string) => { const el = root.querySelector<HTMLElement>(`[data-output="${key}"]`); if (el) el.textContent = value; };
+    const output = (key: string, value: string) => { root.querySelectorAll<HTMLElement>(`[data-output="${key}"]`).forEach(el => { el.textContent = value; }); };
     const status = root.querySelector<HTMLElement>('[data-status]');
     const money = (value: number | null) => value === null ? '—' : new Intl.NumberFormat('ko-KR', {style:'currency', currency:'KRW', maximumFractionDigits:0}).format(value);
     const number = (value: number) => new Intl.NumberFormat(ko ? 'ko-KR' : 'en-US', {maximumFractionDigits:2}).format(value);
     const update = () => {
       try {
         if (!form.checkValidity()) throw new RangeError('Invalid inputs');
-        const entries = [...form.querySelectorAll<HTMLInputElement>('input')].map(i => [i.name, i.value === '' ? NaN : Number(i.value)]);
+        const entries = [...form.querySelectorAll<HTMLInputElement>('input[type="number"]')].map(i => [i.name, i.value === '' ? NaN : Number(i.value)]);
         const all = Object.fromEntries(entries);
         const r = calculate(all as Parameters<typeof calculate>[0]);
         const annual = [1,2,3,4,5].map(i => ({volume:all[`volume${i}`], variable:all[`variable${i}`], fixed:all[`fixed${i}`]}));
@@ -146,6 +182,12 @@ const fields = [
         if (status) status.textContent = ko ? '유효한 0 이상의 숫자를 입력하고 비율은 0~100으로 입력해 주세요.' : 'Enter finite nonnegative numbers and percentages between 0 and 100.';
       }
     };
+    const syncSliders = () => {
+      form.querySelectorAll<HTMLInputElement>('input[type="range"][data-slider]').forEach(slider => {
+        const field = form.querySelector<HTMLInputElement>(`input[type="number"][name="${slider.dataset.slider}"]`);
+        if (field && field.value !== '' && field.validity.valid) slider.value = field.value;
+      });
+    };
     const select = form.querySelector<HTMLSelectElement>('[data-preset]');
     select?.addEventListener('change', () => {
       const preset = presets[select.value];
@@ -158,26 +200,67 @@ const fields = [
         const input = form.querySelector<HTMLInputElement>(`input[name="${prefix}${i}"]`);
         if (input) input.value = String(value);
       }
+      syncSliders();
       update();
     });
     form.addEventListener('submit', event => event.preventDefault());
-    form.addEventListener('input',update);
-    form.addEventListener('reset',() => setTimeout(update,0));
+    form.addEventListener('input', event => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.type === 'range' && target.dataset.slider) {
+        const field = form.querySelector<HTMLInputElement>(`input[type="number"][name="${target.dataset.slider}"]`);
+        if (field) field.value = target.value;
+      } else syncSliders();
+      update();
+    });
+    form.addEventListener('reset',() => setTimeout(() => { syncSliders(); update(); },0));
+    syncSliders();
     update();
   });
 </script>
 <style>
-  .roi-lab {border:1px solid var(--border, #888);border-radius:1rem;padding:1.25rem;margin:2rem 0}
-  .inputs,.results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 14rem),1fr));gap:.8rem}
-  label {display:flex;flex-direction:column;gap:.25rem;font-size:.9rem}
-  select {font:inherit;padding:.5rem;background:transparent;color:inherit}
-  fieldset {border:1px solid var(--border,#888);border-radius:.4rem;min-width:0}
-  [data-viz="bridge"] > div {margin:.65rem 0}
-  .table-scroll {overflow-x:auto}.sensitivity table {border-collapse:collapse;width:100%;min-width:18rem}.sensitivity th,.sensitivity td {padding:.4rem;text-align:right;border-bottom:1px solid var(--border,#888)}.sensitivity th:first-child {text-align:left}
+  .roi-lab {margin:2.5rem 0;padding:clamp(1.1rem,3vw,2rem);border:1px solid var(--line);border-top:3px solid var(--accent);background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5}
+  .roi-lab > h3 {font-family:var(--serif-kr);font-size:clamp(1.35rem,3vw,1.7rem);line-height:1.35;margin:0 0 .55rem}
+  .roi-lab > p {color:var(--muted);font-size:.9rem}
+  .roi-overview {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1rem;margin:1.4rem 0;padding:1.15rem;background:color-mix(in srgb,var(--accent) 9%,var(--paper));border:1px solid var(--line)}
+  .roi-overview__hero {display:flex;flex-direction:column;justify-content:center;gap:.2rem}
+  .roi-overview__hero > span,.roi-overview__hero small {color:var(--muted);font-size:.8rem}
+  .roi-overview__hero strong {font-size:clamp(2rem,5vw,3rem);line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .roi-overview__metrics {display:grid;gap:.55rem;margin:0}
+  .roi-overview__metrics > div {display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding-bottom:.35rem;border-bottom:1px solid var(--line)}
+  .roi-overview__metrics dt {font-size:.78rem;color:var(--muted)} .roi-overview__metrics dd {margin:0;text-align:right;font-weight:700;font-size:.88rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .roi-lab form > label {max-width:22rem;font-weight:700}
+  .roi-lab form > p {font-size:.82rem;color:var(--muted)}
+  .roi-lab label {display:flex;flex-direction:column;gap:.3rem;font-size:.85rem}
+  .roi-lab select,.roi-lab input[type="number"] {font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:.3rem;padding:.6rem;min-width:0;width:100%;box-sizing:border-box}
+  .roi-lab select:focus-visible,.roi-lab input:focus-visible,.roi-lab button:focus-visible,.roi-lab summary:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+  .assumptions-header {display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin:1.7rem 0 .9rem}
+  .assumptions-header h4 {font-size:1.02rem;margin:.2rem 0 0}.assumptions-header p {font-size:.8rem;color:var(--muted);margin:0}
+  .section-kicker {font-size:.68rem;letter-spacing:.1em;font-weight:800;color:var(--accent)}
+  .slider-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+  .slider-control {padding:.9rem;border:1px solid var(--line);background:color-mix(in srgb,var(--paper-deep) 40%,var(--paper));min-width:0}
+  .slider-control__heading label {font-weight:700;font-size:.87rem}.slider-control__heading small {display:block;color:var(--muted);font-size:.75rem;min-height:2.3em;margin-top:.2rem}
+  .slider-control__inputs {display:flex;align-items:center;gap:.8rem;margin-top:.8rem}
+  .slider-control input[type="range"] {width:100%;min-width:0;accent-color:var(--accent);cursor:pointer}
+  .slider-number {position:relative;flex:0 0 5.3rem}
+  .slider-number input {padding-right:1.6rem!important;text-align:right;font-variant-numeric:tabular-nums}
+  .slider-number span {position:absolute;right:.55rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.8rem;pointer-events:none}
+  .slider-control__scale {display:flex;justify-content:space-between;color:var(--muted);font-size:.68rem;padding-right:6.1rem;margin-top:.15rem}
+  .inputs,.results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.8rem}
+  .roi-inline {display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line);font-size:.82rem}
+  .roi-inline strong {font-size:1.15rem;font-variant-numeric:tabular-nums}
+  .scenario-context {margin-top:1.5rem}
+  .key-inputs {margin-top:1rem}
+  .roi-lab details {border-top:1px solid var(--line);padding:.9rem 0;margin-top:1rem}
+  .roi-lab summary {cursor:pointer;font-weight:700;font-size:.9rem;min-height:2rem}
+  .roi-lab details > p {color:var(--muted);font-size:.82rem}
+  .roi-lab fieldset {border:1px solid var(--line);padding:.8rem;min-width:0}
+  .roi-lab fieldset label + label {margin-top:.6rem}
+  .roi-lab button {font:inherit;margin-top:1rem;padding:.65rem 1rem;min-height:2.75rem;color:var(--ink);background:var(--paper);border:1px solid var(--ink);cursor:pointer}
+  .roi-lab .results > div {border:1px solid var(--line);padding:.7rem;min-width:0}
+  .roi-lab .results dt {font-size:.8rem;color:var(--muted)} .roi-lab .results dd {margin:.25rem 0 0;font-size:1rem;font-weight:700;overflow-wrap:anywhere}
+  .roi-lab [data-viz="bridge"] > div {margin:.65rem 0}
+  .table-scroll {overflow-x:auto}.sensitivity table {border-collapse:collapse;width:100%;min-width:18rem}.sensitivity th,.sensitivity td {padding:.4rem;text-align:right;border-bottom:1px solid var(--line)}.sensitivity th:first-child {text-align:left}
   .cash-chart ol {padding-left:1.6rem}.cash-chart li {margin:.5rem 0}.cash-bar {display:block;height:.4rem;background:#447f95;min-width:0}.cash-bar.negative {background:#b55243}
-  input {font:inherit;padding:.5rem;border:1px solid #888;border-radius:.35rem;background:transparent;color:inherit;width:100%;box-sizing:border-box}
-  button {font:inherit;margin-top:1rem;padding:.5rem .8rem;cursor:pointer}
-  .results div {border:1px solid var(--border, #888);border-radius:.5rem;padding:.7rem;min-width:0}
-  dt {font-size:.85rem} dd {margin:.3rem 0 0;font-size:1.05rem;font-weight:700;overflow-wrap:anywhere}
-  .note {font-size:.9rem} [data-status] {font-weight:700}
+  .roi-lab .note {font-size:.82rem} [data-status] {font-weight:700}
+  @media(max-width:640px) { .roi-overview {grid-template-columns:1fr}.roi-overview__metrics {grid-template-columns:1fr}.slider-grid {grid-template-columns:1fr}.slider-control__heading small {min-height:0}.slider-control {padding:.85rem}.roi-overview__hero strong {font-size:2.4rem} }
 </style>
