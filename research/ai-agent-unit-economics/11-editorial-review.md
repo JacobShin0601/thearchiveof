@@ -31,3 +31,9 @@ As of 2026-12-04; not ready for approval or publication.
 ## Follow-on checks
 
 The latest prior head 1f15d92 passed GitHub Actions CI run 869. Later changes require a separate run. Basic ROI, schedules and six fictional presets passed JavaScript tests; Python tests include a multi-year cross-runtime parity case. The workbook's Portfolio Summary links the modeled project's incremental cash benefits and direct first-year costs, adds four manually entered projects, and subtracts separately entered shared platform costs. A test changes one additional project and shared cost and checks the aggregate; it does not deduplicate overlapping benefits or allocate costs automatically. The report is a financial aggregation, not a portfolio recommendation. Excel-native, browser/mobile and full independent editorial checks remain open.
+
+## Source and finance review follow-up
+
+See `13-source-and-finance-audit.md` for primary-source claim-by-claim checks and unresolved items. The FinOps page's stated update date predates the launch of a foundation it references, so an archived version is required before publication. NBER 33795 direct PDF could not be accessed in this session; no quantitative treatment-effect claim from it is used. BCG subgroup sample denominator also remains open. The article and Lab are not author-approved for publication.
+
+The Lab now includes conventional-only IRR, discounted payback, a potential-to-net value comparison and numeric sensitivity tables; negative capacity and nonconventional cash flows remain explicit. JavaScript and Python reference code were compared for annual flows, NPV, IRR and payback under the common tested scenario. Saved XLSX was reopened and recalculated after input changes with Artifact Tool; native Microsoft Excel was unavailable. Mobile, keyboard, bilingual preview and draft exclusion were not validated in a deployed preview. Check latest CI separately; do not infer it from an earlier commit.

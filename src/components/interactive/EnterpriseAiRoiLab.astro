@@ -65,6 +65,21 @@ const fields = [
     <div><dt>{ko ? '첫해 손익분기 실현율' : 'First-year break-even realization'}</dt><dd data-output="breakEven">47.80%</dd></div>
   </dl>
   <p><strong>{ko ? '5년 순현재가치 (NPV): ' : 'Five-year NPV: '}</strong><span data-output="npv">₩78,886,750</span></p>
+  <dl class="results" aria-live="polite">
+    <div><dt>{ko ? '5년 IRR' : 'Five-year IRR'}</dt><dd data-output="irr">—</dd></div>
+    <div><dt>{ko ? '할인 회수기간' : 'Discounted payback'}</dt><dd data-output="discountedPayback">—</dd></div>
+  </dl>
+  <p>{ko ? '회수기간은 각 연도의 현금이 균등하게 발생한다고 가정해 보간합니다. IRR은 초기 투자 후 현금흐름이 모두 0 이상인 경우에만 계산합니다.' : 'Payback interpolates assuming cash accrues evenly within each year. IRR is calculated only when initial investment is followed by nonnegative annual cash flows.'}</p>
+  <section class="sensitivity" aria-labelledby="sensitivity-heading">
+    <h4 id="sensitivity-heading">{ko ? '가치가 재무성과로 전환되는 과정' : 'From capacity to financial outcome'}</h4>
+    <p>{ko ? '기본 첫해 입력 기준이며, 실현율은 검증이 필요한 가정입니다.' : 'Uses the basic first-year inputs; realization is an assumption that needs verification.'}</p>
+    <div data-viz="bridge"><p>{ko ? '잠재 가치 2억 500만 원 → 가정상 편익 8,200만 원 → 첫해 비용 차감 후 −1,600만 원' : 'Potential KRW 205m → assumed benefit KRW 82m → after first-year cost −KRW 16m'}</p></div>
+    <h4>{ko ? '실현율에 따른 첫해 ROI' : 'First-year ROI by realization factor'}</h4>
+    <div data-viz="realization"><p>{ko ? '기본 실현율 40%에서 −16.33%입니다.' : 'At the default 40% realization, ROI is −16.33%.'}</p></div>
+    <h4>{ko ? '성공률과 검토시간별 ROI' : 'ROI by completion rate and review time'}</h4>
+    <p>{ko ? '기본 시나리오의 다른 가정은 고정합니다. 음의 순 여유시간이나 비용 0은 계산 불가로 표시합니다.' : 'Other basic assumptions remain fixed. Negative capacity and zero total cost are shown as unavailable.'}</p>
+    <div class="table-scroll" data-viz="matrix"><p>{ko ? 'JavaScript를 켜면 민감도 표를 확인할 수 있습니다.' : 'Enable JavaScript to inspect the sensitivity table.'}</p></div>
+  </section>
   <div class="cash-chart" aria-labelledby="cash-chart-heading">
     <h4 id="cash-chart-heading">{ko ? '연도별 증분 현금흐름' : 'Annual incremental cash flow'}</h4>
     <ol data-output="flows"><li>{ko ? '각 연도' : 'Each year'}: ₩34,000,000</li></ol>
@@ -88,6 +103,27 @@ const fields = [
         const r = calculate(all as Parameters<typeof calculate>[0]);
         const annual = [1,2,3,4,5].map(i => ({volume:all[`volume${i}`], variable:all[`variable${i}`], fixed:all[`fixed${i}`]}));
         const scenario = cashScenario(all as Parameters<typeof calculate>[0], [all.year1,all.year2,all.year3,all.year4,all.year5], all.discount/100, all.other, all.labor, annual);
+        output('irr',scenario.irr === null ? (ko ? '계산 불가 / 유일하지 않을 수 있음' : 'Unavailable / may not be unique') : `${number(scenario.irr*100)}%`);
+        output('discountedPayback',scenario.discountedPaybackYears === null ? (ko ? '5년 내 회수되지 않음' : 'Not recovered within 5 years') : `${number(scenario.discountedPaybackYears)} ${ko ? '년' : 'years'}`);
+        const bridge = root.querySelector<HTMLElement>('[data-viz="bridge"]');
+        if (bridge) {
+          bridge.replaceChildren();
+          const values: Array<[string, number | null]> = [[ko?'잠재 자원 가치':'Potential resource value',r.potential],[ko?'가정상 편익':'Assumed benefit',r.benefit],[ko?'첫해 비용':'First-year cost',-r.total],[ko?'첫해 순편익':'First-year net',r.net]];
+          const scale=Math.max(1,...values.map(([,value])=>Math.abs(value ?? 0)));
+          values.forEach(([label,value])=>{const row=document.createElement('div');const text=document.createElement('span');text.textContent=`${label}: ${money(value)}`;const bar=document.createElement('span');bar.className=value!==null&&value<0?'cash-bar negative':'cash-bar';bar.style.width=`${value===null?0:Math.abs(value)/scale*100}%`;bar.setAttribute('aria-hidden','true');row.append(text,bar);bridge.append(row);});
+        }
+        const makeTable = (headers: string[], rows: string[][]) => {
+          const table = document.createElement('table'); const head = document.createElement('thead'); const hr = document.createElement('tr');
+          headers.forEach(label => { const th=document.createElement('th'); th.scope='col'; th.textContent=label; hr.append(th); }); head.append(hr); table.append(head);
+          const body = document.createElement('tbody');
+          rows.forEach(values => {const row=document.createElement('tr'); values.forEach((value,i)=>{const cell=document.createElement(i===0?'th':'td'); if(i===0) cell.setAttribute('scope','row'); cell.textContent=value; row.append(cell);}); body.append(row);}); table.append(body); return table;
+        };
+        const roiLabel = (v: number | null) => v === null ? '—' : `${number(v*100)}%`;
+        const realization = root.querySelector<HTMLElement>('[data-viz="realization"]');
+        if (realization) realization.replaceChildren(makeTable([ko?'실현율':'Realization', 'ROI'], [0,20,40,60,80,100].map(realization => [`${realization}%`,roiLabel(calculate({...all, realization} as Parameters<typeof calculate>[0]).roi)])));
+        const matrix = root.querySelector<HTMLElement>('[data-viz="matrix"]');
+        const successRates = [50,75,100];
+        if (matrix) matrix.replaceChildren(makeTable([ko?'검토시간':'Review time', ...successRates.map(x=>`${x}%`)], [0,5,10,20,30].map(review => [`${review} ${ko?'분':'min'}`, ...successRates.map(success => roiLabel(calculate({...all,review,success} as Parameters<typeof calculate>[0]).roi))])));
         output('npv',money(scenario.npv));
         const list = root.querySelector<HTMLOListElement>('[data-output="flows"]');
         if (list) {
@@ -105,6 +141,7 @@ const fields = [
         if (status) status.textContent = r.potential < 0 ? (ko ? '업무 시간이 증가합니다. 추가 현금 지출 확인 전 ROI를 산출하지 않습니다.' : 'Workload increases. ROI is withheld until incremental cash expense is known.') : '';
       } catch {
         root.querySelectorAll<HTMLElement>('[data-output]').forEach(el => el.textContent = '—');
+        root.querySelectorAll<HTMLElement>('[data-viz]').forEach(el => el.textContent = '—');
         if (status) status.textContent = ko ? '유효한 0 이상의 숫자를 입력하고 비율은 0~100으로 입력해 주세요.' : 'Enter finite nonnegative numbers and percentages between 0 and 100.';
       }
     };
@@ -134,6 +171,8 @@ const fields = [
   label {display:flex;flex-direction:column;gap:.25rem;font-size:.9rem}
   select {font:inherit;padding:.5rem;background:transparent;color:inherit}
   fieldset {border:1px solid var(--border,#888);border-radius:.4rem;min-width:0}
+  [data-viz="bridge"] > div {margin:.65rem 0}
+  .table-scroll {overflow-x:auto}.sensitivity table {border-collapse:collapse;width:100%;min-width:18rem}.sensitivity th,.sensitivity td {padding:.4rem;text-align:right;border-bottom:1px solid var(--border,#888)}.sensitivity th:first-child {text-align:left}
   .cash-chart ol {padding-left:1.6rem}.cash-chart li {margin:.5rem 0}.cash-bar {display:block;height:.4rem;background:#447f95;min-width:0}.cash-bar.negative {background:#b55243}
   input {font:inherit;padding:.5rem;border:1px solid #888;border-radius:.35rem;background:transparent;color:inherit;width:100%;box-sizing:border-box}
   button {font:inherit;margin-top:1rem;padding:.5rem .8rem;cursor:pointer}

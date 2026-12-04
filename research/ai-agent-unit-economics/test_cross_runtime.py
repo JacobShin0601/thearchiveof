@@ -44,6 +44,11 @@ class Parity(unittest.TestCase):
         result = subprocess.run(['node','-e',code,json.dumps(annual)],cwd=repo,check=True,capture_output=True,text=True)
         j = json.loads(result.stdout)
         self.assertAlmostEqual(p['npv'],j['npv'],delta=.001)
+        if p['irr'] is None: self.assertIsNone(j['irr'])
+        else: self.assertAlmostEqual(p['irr'],j['irr'],delta=1e-10)
+        for a,b in [('payback_years','paybackYears'),('discounted_payback_years','discountedPaybackYears')]:
+            if p[a] is None: self.assertIsNone(j[b])
+            else: self.assertAlmostEqual(p[a],j[b],delta=1e-10)
         for a,b in zip(p['years'],j['flows']): self.assertAlmostEqual(a['net_cash_flow'],b,delta=.001)
 
     def test_negative_capacity_is_deliberately_different(self):

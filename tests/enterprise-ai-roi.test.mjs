@@ -31,3 +31,22 @@ test('annual volume and cost schedules and six valid fictional presets', async()
  near(scenario.flows[0],expected); near(scenario.npv,-defaults.initial+5*expected);
  assert.throws(()=>cashScenario(defaults,[60,60,60,60,60],0,0,0,[{volume:-1}]),RangeError);
 });
+
+
+test('IRR and discounted payback are safe for nonconventional and zero cases', async()=>{
+ const {cashScenario}=await import('../src/lib/enterprise-ai-roi.mjs');
+ const a=cashScenario(defaults,[60,60,60,60,60],.1,0,0);
+ assert.ok(Math.abs(-50000000+a.flows.reduce((sum,flow,i)=>sum+flow/(1+a.irr)**(i+1),0))<0.001); assert.equal(a.irrStatus,'unique-conventional');
+ assert.ok(a.discountedPaybackYears>a.paybackYears); assert.ok(a.discountedPaybackYears<2);
+ const b=cashScenario(defaults,[0,60,0,60,0],.1,0,0);
+ assert.equal(b.irr,null); assert.equal(b.irrStatus,'nonconventional-or-undefined');
+ const c=cashScenario({...defaults,initial:0},[0,0,0,0,0],.1,0,0);
+ assert.equal(c.paybackYears,0); assert.equal(c.discountedPaybackYears,0); assert.equal(c.irr,null);
+});
+
+
+test('very large finite values cannot leak Infinity into outputs',()=>{
+ const x={...defaults,volume:1e308,eligible:100,adoption:100,baseline:60,review:0,fallback:0,wage:1,realization:100,initial:0,fixed:0,variable:0};
+ const r=calculate(x); assert.equal(r.benefit,1e308);
+ assert.throws(()=>calculate({...x,initial:1e-308}),RangeError);
+});
