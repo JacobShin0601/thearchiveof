@@ -1,0 +1,108 @@
+---
+interface Props {
+  variant: 'funnel' | 'cost' | 'example' | 'counterfactual';
+  language?: 'ko' | 'en';
+}
+const { variant, language = 'ko' } = Astro.props;
+const ko = language === 'ko';
+const funnel = ko ? [
+  ['이론상 절감 시간', '전체 업무에 동일한 개선을 가정'],
+  ['적용 가능한 업무', '기술·정책상 적용할 수 있는 범위'],
+  ['실제 사용', '적용 가능한 업무 중 실제로 사용한 범위'],
+  ['순 여유시간', '검토·실패·수동 처리 시간을 차감'],
+  ['경제적 전환', '추가 생산 또는 실제 비용 변화에 연결'],
+  ['검증된 재무성과', '기준선과 실제 현금 영향을 확인'],
+] : [
+  ['Theoretical time saved', 'Assumes the same improvement across all work'],
+  ['Eligible work', 'Work suitable under technical and policy constraints'],
+  ['Actual adoption', 'The eligible work where the system is used'],
+  ['Net capacity', 'Subtract review, failures and manual fallback'],
+  ['Economic conversion', 'Connect capacity to additional output or changed spending'],
+  ['Verified financial value', 'Confirm the baseline and actual cash impact'],
+];
+const costs = ko ? [
+  ['실행', '모델 호출 · 검색 · 도구 · 재시도'],
+  ['인프라', '컴퓨팅 · 저장 · 통합 · 모니터링'],
+  ['사람', '검토 · 승인 · 예외 처리 · 재작업'],
+  ['유지·통제', '평가 · 보안 · 유지보수 · 교육'],
+] : [
+  ['Runtime', 'Model calls · retrieval · tools · retries'],
+  ['Infrastructure', 'Compute · storage · integration · monitoring'],
+  ['People', 'Review · approval · exceptions · rework'],
+  ['Lifecycle', 'Evaluation · security · maintenance · training'],
+];
+const example = ko ? [
+  ['잠재 자원 가치', '2억 500만 원', '4,100시간 × 시간당 5만 원'],
+  ['가정상 재무 편익', '8,200만 원', '잠재 가치 × 실현율 40%'],
+  ['첫해 비용', '9,800만 원', '초기 투자 + 고정비 + 변동비'],
+  ['첫해 순편익', '−1,600만 원', '편익 − 비용 · ROI −16.3%'],
+] : [
+  ['Potential resource value', 'KRW 205m', '4,100 hours × KRW 50,000/hour'],
+  ['Assumed financial benefit', 'KRW 82m', 'Potential value × 40% realization'],
+  ['First-year cost', 'KRW 98m', 'Initial investment + fixed + variable cost'],
+  ['First-year net benefit', '−KRW 16m', 'Benefit − cost · ROI −16.3%'],
+];
+const counterfactual = ko ? [
+  ['관찰된 구매 가격', '5% 하락'],
+  ['시장 벤치마크', '7% 하락'],
+  ['추가로 맞춰볼 조건', '계약 시점 · 품질 · 물량 · 환율 · 운임'],
+  ['판단', '조건을 비교한 뒤 AI의 추가 효과를 추정'],
+] : [
+  ['Observed purchase price', 'Down 5%'],
+  ['Market benchmark', 'Down 7%'],
+  ['Conditions to align', 'Contract timing · quality · volume · FX · freight'],
+  ['Interpretation', 'Estimate incremental AI impact after adjusting conditions'],
+];
+---
+{variant === 'funnel' && (
+  <figure class="econ-figure">
+    <figcaption><strong>{ko ? '절감 시간이 재무성과가 되기까지' : 'From time saved to financial value'}</strong><span>{ko ? '개념도 · 비율이나 업계 평균이 아닙니다' : 'Conceptual flow · not measured conversion rates'}</span></figcaption>
+    <ol class="econ-figure__flow">
+      {funnel.map(([title, description]) => <li><strong>{title}</strong><span>{description}</span></li>)}
+    </ol>
+    <p>{ko ? '단계마다 실제로 발생한 변화와 근거를 확인해야 합니다.' : 'Each transition requires evidence of a real change.'}</p>
+  </figure>
+)}
+{variant === 'cost' && (
+  <figure class="econ-figure">
+    <figcaption><strong>{ko ? 'AI 업무의 전체 비용' : 'The full cost of an AI workflow'}</strong><span>{ko ? '비용 구성 예시 · 비중은 사례마다 다릅니다' : 'Cost categories · proportions vary by workflow'}</span></figcaption>
+    <ul class="econ-figure__grid">
+      {costs.map(([title, description]) => <li><strong>{title}</strong><span>{description}</span></li>)}
+    </ul>
+    <p>{ko ? '자원 비용과 실제로 늘거나 줄어든 현금 지출은 별도로 확인합니다.' : 'Distinguish resource costs from changes in actual cash spending.'}</p>
+  </figure>
+)}
+{variant === 'example' && (
+  <figure class="econ-figure">
+    <figcaption><strong>{ko ? '가상 사례 · 첫해 투자수익률' : 'Fictional example · first-year return'}</strong><span>{ko ? '실제 기업 수치나 업계 평균이 아닙니다' : 'Not actual company data or an industry benchmark'}</span></figcaption>
+    <dl class="econ-figure__numbers">
+      {example.map(([label, value, detail]) => <div><dt>{label}</dt><dd><strong>{value}</strong><span>{detail}</span></dd></div>)}
+    </dl>
+    <p>{ko ? '실현율 40%는 가정이며, 검토·수동 처리 시간은 순 여유시간에 이미 반영되어 있습니다.' : 'The 40% realization factor is assumed; review and fallback are already deducted from net capacity.'}</p>
+  </figure>
+)}
+{variant === 'counterfactual' && (
+  <figure class="econ-figure">
+    <figcaption><strong>{ko ? '구매 가격 하락을 어떻게 해석할까?' : 'How should we interpret a purchase-price decline?'}</strong><span>{ko ? '가상의 비교 사례' : 'Fictional comparison'}</span></figcaption>
+    <dl class="econ-figure__comparison">
+      {counterfactual.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+    <p>{ko ? '두 비율만으로 AI의 이익이나 손실을 확정할 수 없습니다.' : 'These two percentages alone do not establish an AI gain or loss.'}</p>
+  </figure>
+)}
+<style>
+  .econ-figure { margin:2rem 0; padding:1.25rem; border:1px solid var(--line); background:color-mix(in srgb,var(--paper-deep) 35%,transparent); color:var(--ink); font-family:var(--sans); line-height:1.5; }
+  .econ-figure figcaption { margin-bottom:1rem; display:grid; gap:.25rem; }
+  .econ-figure figcaption strong { font-size:1rem; }
+  .econ-figure figcaption span, .econ-figure p, .econ-figure li span, .econ-figure dd span { color:var(--muted); font-size:.85rem; }
+  .econ-figure p { margin:1rem 0 0; }
+  .econ-figure__flow { display:grid; gap:.5rem; padding:0 0 0 1.5rem; margin:0; }
+  .econ-figure__flow li { padding:.65rem .8rem; border-left:3px solid var(--accent); background:var(--paper); }
+  .econ-figure li strong,.econ-figure li span,.econ-figure dd strong,.econ-figure dd span { display:block; }
+  .econ-figure__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; list-style:none; margin:0; padding:0; }
+  .econ-figure__grid li { border:1px solid var(--line); background:var(--paper); padding:.8rem; min-width:0; }
+  .econ-figure__numbers,.econ-figure__comparison { margin:0; display:grid; gap:.5rem; }
+  .econ-figure__numbers > div,.econ-figure__comparison > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:.75rem; align-items:start; padding:.65rem .75rem; border-bottom:1px solid var(--line); }
+  .econ-figure dt { font-weight:700; } .econ-figure dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+  @media(max-width:520px) { .econ-figure {padding:1rem} .econ-figure__grid {grid-template-columns:1fr} .econ-figure__numbers > div,.econ-figure__comparison > div {grid-template-columns:1fr; gap:.15rem} }
+</style>

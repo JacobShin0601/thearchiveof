@@ -27,6 +27,7 @@ lastReviewed: 2026-12-04
 nextReviewDate: 2027-03-04
 ---
 
+import AgentEconomicsFigures from '../../../components/AgentEconomicsFigures.astro';
 import AxValueRealization from '../../../components/AxValueRealization.astro';
 import AnswerBlock from '../../../components/AnswerBlock.astro';
 
@@ -50,6 +51,8 @@ McKinsey의 2026년 조사에서 응답자의 80%는 AI가 자신의 생산성�
 
 한 시간을 절약해 외주비를 줄인 동시에 그 시간으로 추가 매출을 만들었다고 중복 계산해서도 안 된다. 각 성과에 고유한 ID와 담당자를 지정하고 Finance가 기준선과 발생 여부를 검증하는 것이 좋다. 시간의 금액 중 실제 성과로 바뀌는 비율을 이 글에서는 단순화를 위해 **가치 실현율 λ**로 표기한다. 이는 저자의 계산 가정이지 산업 표준이나 보편적 전환율이 아니다.
 
+<AgentEconomicsFigures variant="funnel" language="ko" />
+
 ## 3. 토큰보다 업무 결과의 비용
 
 AI Agent를 운영하는 데 드는 비용은 모델 호출료에 그치지 않는다. 검색과 데이터 저장, 외부 도구, 모델 간 대화, 재시도, 모니터링, 평가, 보안, 유지보수와 사용자 교육이 필요하다. 사람이 결과를 승인하고 예외를 처리하거나 잘못된 답을 다시 만드는 시간도 자원 비용이다.
@@ -60,9 +63,11 @@ AI Agent를 운영하는 데 드는 비용은 모델 호출료에 그치지 않�
 
 분자에는 실패한 시도와 재시도, 사람의 검토와 수동 대체 처리까지 포함한다. 분모에는 사전에 정한 품질 기준을 만족한 결과만 넣는다. 성공한 결과가 0개면 비용은 0원이 아니라 **정의되지 않는다**. 수동 방식과 AI 방식을 비교할 때도 결과의 품질과 범위를 같게 맞춰야 한다. 이 지표는 FinOps의 결과 단위 비용 개념을 검증 기준에 맞춰 응용한 것이며 새로운 업계 표준은 아니다. [M5](https://www.finops.org/wg/finops-for-ai-tools-services-considerations/)
 
-McKinsey는 은행 고객서비스의 한 예에서 토큰이 변동 운영비의 20~25%, 사람의 감독이 70~75%를 차지한다고 추정했다. 이는 특정 업무에 대한 컨설팅 추정이며 전체 에이전트의 총비용 구성이나 대표 평균은 아니다. [출처](https://www.mckinsey.com/capabilities/quantumblack/our-insights/where-ai-agents-pay-off-a-practical-guide-to-the-economics-of-agentic-workflows)
+McKinsey는 은행 고객서비스의 한 예에서 토큰이 변동 운영비의 20–25%, 사람의 감독이 70–75%를 차지한다고 추정했다. 이는 특정 업무에 대한 컨설팅 추정이며 전체 에이전트의 총비용 구성이나 대표 평균은 아니다. [출처](https://www.mckinsey.com/capabilities/quantumblack/our-insights/where-ai-agents-pay-off-a-practical-guide-to-the-economics-of-agentic-workflows)
 
 다만 자원 비용과 현금흐름은 구분해야 한다. 검토에 든 직원 시간이 기존 급여 범위에서 흡수된다면 자원은 사용됐지만 추가 급여 지출은 없을 수 있다. 반대로 초과근무나 외주비가 발생했다면 그만큼 현금 비용이 늘어난다.
+
+<AgentEconomicsFigures variant="cost" language="ko" />
 
 ## 4. 하나의 가상 사례로 계산하기
 
@@ -75,6 +80,8 @@ McKinsey는 은행 고객서비스의 한 예에서 토큰이 변동 운영비�
 실현율 40%가 보장된 것은 아니다. 이익을 만든다는 사업 부서의 가설과 실제 급여·외주 계약·예산 및 산출량의 변화를 연결해야 한다. 위 예시는 세금, 운전자본, 매출 증가와 위험 감소를 포함하지 않는다.
 
 [가상 입력으로 ROI 직접 계산하기](/coding/experiments/enterprise-ai-agent-roi-lab/)
+
+<AgentEconomicsFigures variant="example" language="ko" />
 
 ## 5. 신뢰성과 사람의 개입
 
@@ -95,6 +102,8 @@ McKinsey는 은행 고객서비스의 한 예에서 토큰이 변동 운영비�
 AI의 성과는 인건비에만 있지 않다. 품질 부서에서는 불량과 재작업, 구매 부서에서는 비교 가능한 조건의 구매비용, 영업에서는 증분 공헌이익, 운영 부서에서는 재고와 운전자본의 변화를 볼 수 있다. 위험 감소는 사고 확률과 발생 시 손실의 곱을 비교하는 기대손실 개념으로 나타낼 수 있지만, 검증하기 어려운 가정이라면 확정된 현금 절감과 따로 보고해야 한다.
 
 예를 들어 구매 가격이 5% 하락했어도 비교 가능한 시장 벤치마크가 7% 하락했다면 단순 가격 하락을 모두 AI 성과로 인정하기 어렵다. 그렇다고 이것만으로 AI가 손실을 냈다고 결론 내릴 수도 없다. 계약 기간, 품질, 수량, 운임, 환율과 공급자 조건을 맞춘 반사실을 구성해야 한다.
+
+<AgentEconomicsFigures variant="counterfactual" language="ko" />
 
 ## 8. 실제 효과는 어떻게 검증할까
 

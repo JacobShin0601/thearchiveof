@@ -27,6 +27,7 @@ lastReviewed: 2026-12-04
 nextReviewDate: 2027-03-04
 ---
 
+import AgentEconomicsFigures from '../../../../components/AgentEconomicsFigures.astro';
 import AxValueRealization from '../../../../components/AxValueRealization.astro';
 import AnswerBlock from '../../../../components/AnswerBlock.astro';
 
@@ -50,6 +51,8 @@ Begin with eligible work and actual adoption. Deduct review, correction and fall
 
 We use λ, the **value realization factor**, as a simplified assumption for the fraction of positive potential capacity value that becomes defensible financial benefit. It is an illustrative analytical input, not an industry standard or a universal conversion rate. A real business case should assign owners and evidence separately to each benefit.
 
+<AgentEconomicsFigures variant="funnel" language="en" />
+
 ## 3. From token costs to verified outcomes
 
 An AI workflow uses more than inference. Retrieval, storage, tool calls, retries, monitoring, evaluation, security, maintenance, training, human approval and exception handling all consume resources. A cheaper model call can still result in a more expensive workflow if it increases review and rework.
@@ -64,6 +67,8 @@ In one banking customer-service example, McKinsey estimates tokens at 20–25% o
 
 A resource-cost view is useful for comparing workflows. It is not automatically the same as incremental cash flow. Time spent by an existing salaried employee uses capacity even if payroll does not change; paid overtime or a new contractor, by contrast, can create incremental cash expense.
 
+<AgentEconomicsFigures variant="cost" language="en" />
+
 ## 4. A fictional business case
 
 Suppose an organization handles 20,000 tasks a year; all are eligible and the system is used on 60%, or 12,000. A task takes 30 minutes manually. Each AI-assisted task requires five minutes of review. In 85% of cases it completes without manual fallback; in the remaining 15%, fallback adds 30 minutes beyond review.
@@ -75,6 +80,8 @@ At KRW 1,500 in variable AI cost per applied task, KRW 30 million of annual fixe
 The calculation does not establish that a company can realize 40%. Taxes, working capital, revenue effects and risk benefits are excluded. The next step is to connect each assumed benefit to a baseline, owner and observable cash mechanism.
 
 [Explore the fictional ROI scenario](/en/coding/experiments/enterprise-ai-agent-roi-lab/)
+
+<AgentEconomicsFigures variant="example" language="en" />
 
 ## 5. Reliability changes the economics
 
@@ -95,6 +102,8 @@ In a separate experiment, AI helped consultants complete selected tasks faster, 
 The value register can include verified overtime savings, changes in quality and rework, incremental contribution, working capital, and expected loss reduction. Keep expected risk benefits distinct from cash already realized, and assign each benefit a unique owner and identifier.
 
 Take a fictional procurement example. A 5% fall in purchase prices does not establish that AI saved 5% if a comparable market benchmark fell 7%. Nor does it alone prove an AI loss. Contract timing, specification, volume, freight, suppliers, foreign exchange and benchmark lag all affect the counterfactual.
+
+<AgentEconomicsFigures variant="counterfactual" language="en" />
 
 ## 8. Test against a counterfactual
 
