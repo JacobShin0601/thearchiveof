@@ -12,3 +12,10 @@ test('zero costs, zero volume, negative capacity and infeasible threshold',()=>{
  assert.ok(calculate({...defaults,initial:1e9}).breakEven>1);
 });
 test('input validation',()=>{for(const x of [{success:101},{wage:NaN},{volume:-1},{review:Infinity},{volume:1e308, wage:1e308}]) assert.throws(()=>calculate({...defaults,...x}),RangeError)});
+
+test('five-year cash flows, discounting, and negative capacity cash handling', async()=>{
+ const {cashScenario}=await import('../src/lib/enterprise-ai-roi.mjs');
+ const a=cashScenario(defaults,[60,60,60,60,60],0,0,0); near(a.npv,120000000); assert.deepEqual(a.flows,[34000000,34000000,34000000,34000000,34000000]);
+ const b=cashScenario({...defaults,review:60},[60,60,60,60,60],0,0,2000000);near(b.flows[0],-50000000);
+ assert.throws(()=>cashScenario(defaults,[60],0,0,0),RangeError);
+});

@@ -24,6 +24,16 @@ const fields = [
   <form data-roi-form>
     <div class="inputs">{fields.map(([key, korean, english, value]) => <label>{ko ? korean : english}<input type="number" name={key} value={value} min="0" max={['eligible','adoption','success','realization'].includes(key) ? 100 : undefined} step="any" required /></label>)}</div>
     <button type="reset">{ko ? '기본값으로 되돌리기' : 'Reset assumptions'}</button>
+    <details>
+      <summary>{ko ? '5년 현금흐름 시나리오' : 'Five-year cash-flow scenario'}</summary>
+      <p>{ko ? '매년 적용률을 입력하세요. 추가 편익과 실제 추가 인건비는 매년 동일하다고 가정합니다.' : 'Enter adoption for each year. Other benefits and additional paid labor are assumed constant each year.'}</p>
+      <div class="inputs">
+        {[1,2,3,4,5].map(year => <label>{ko ? `${year}년차 적용률 (%)` : `Year ${year} adoption (%)`}<input type="number" name={`year${year}`} min="0" max="100" value="60" step="any" required /></label>)}
+        <label>{ko ? '연간 할인율 (%)' : 'Annual discount rate (%)'}<input type="number" name="discount" min="0" value="10" step="any" required /></label>
+        <label>{ko ? '연간 기타 현금 편익 (원)' : 'Other annual cash benefit (KRW)'}<input type="number" name="other" min="0" value="0" step="any" required /></label>
+        <label>{ko ? '연간 추가 지불 인건비 (원)' : 'Additional paid labor per year (KRW)'}<input type="number" name="labor" min="0" value="0" step="any" required /></label>
+      </div>
+    </details>
   </form>
   <p role="status" aria-live="polite" data-status></p>
   <dl class="results" aria-live="polite">
@@ -37,10 +47,12 @@ const fields = [
     <div><dt>{ko ? '단순 회수기간' : 'Simple payback'}</dt><dd data-output="paybackMonths">17.65 months</dd></div>
     <div><dt>{ko ? '첫해 손익분기 실현율' : 'First-year break-even realization'}</dt><dd data-output="breakEven">47.80%</dd></div>
   </dl>
+  <p><strong>{ko ? '5년 순현재가치 (NPV): ' : 'Five-year NPV: '}</strong><span data-output="npv">₩78,886,750</span></p>
+  <p data-output="flows">₩34,000,000 / ₩34,000,000 / ₩34,000,000 / ₩34,000,000 / ₩34,000,000</p>
   <p class="note">{ko ? '실현율과 회수기간은 가정이며, 세금·운전자본·매출·위험 효과는 제외합니다. 음의 순 여유시간은 표시하되 추가 인건비가 실제 발생하는지 모르는 경우 ROI를 산출하지 않습니다.' : 'Realization and payback are assumptions; taxes, working capital, revenue and risk effects are excluded. Negative capacity is shown, but ROI is withheld without evidence of incremental labor expense.'}</p>
 </section>
 <script>
-  import { calculate } from '../../lib/enterprise-ai-roi.mjs';
+  import { calculate, cashScenario } from '../../lib/enterprise-ai-roi.mjs';
   document.querySelectorAll<HTMLElement>('[data-roi-lab]').forEach((root) => {
     const form = root.querySelector<HTMLFormElement>('[data-roi-form]');
     if (!form) return;
@@ -52,7 +64,10 @@ const fields = [
     const update = () => {
       try {
         const entries = [...form.querySelectorAll<HTMLInputElement>('input')].map(i => [i.name, i.value === '' ? NaN : Number(i.value)]);
-        const r = calculate(Object.fromEntries(entries) as Parameters<typeof calculate>[0]);
+        const all = Object.fromEntries(entries);
+        const r = calculate(all as Parameters<typeof calculate>[0]);
+        const scenario = cashScenario(all as Parameters<typeof calculate>[0], [all.year1,all.year2,all.year3,all.year4,all.year5], all.discount/100, all.other, all.labor);
+        output('npv',money(scenario.npv)); output('flows',scenario.flows.map(money).join(' / '));
         output('n',number(r.n)); output('netHours',`${number(r.netHours)} h`); output('potential',money(r.potential)); output('benefit',money(r.benefit)); output('total',money(r.total)); output('operatingNet',money(r.operatingNet));
         output('roi',r.roi === null ? '—' : `${number(r.roi*100)}%`); output('paybackMonths',r.paybackMonths === null ? (ko ? '회수 불가 / 미정' : 'No payback / undefined') : `${number(r.paybackMonths)} ${ko ? '개월' : 'months'}`); output('breakEven',r.breakEven === null ? '—' : `${number(r.breakEven*100)}%${r.breakEven>1 ? (ko ? ' (100% 초과)' : ' (above 100%)') : ''}`);
         if (status) status.textContent = r.potential < 0 ? (ko ? '업무 시간이 증가합니다. 추가 현금 지출 확인 전 ROI를 산출하지 않습니다.' : 'Workload increases. ROI is withheld until incremental cash expense is known.') : '';

@@ -28,6 +28,8 @@ We propose an analytical measure related to existing FinOps outcome-cost concept
 
 The numerator includes failed runs, retries, human review and manual fallback. Manual and AI-assisted alternatives must produce comparable outcomes. If there are no verified outcomes, CPVO is undefined. This is an adaptation of an established cost-per-outcome approach, not a new industry standard. [M5](https://www.finops.org/wg/finops-for-ai-tools-services-considerations/)
 
+In one banking customer-service example, McKinsey estimates tokens at 20–25% of variable run costs and human oversight at 70–75%. This consultancy estimate is specific to that workflow; it is not a representative breakdown of all agent costs or total cost of ownership. [Source](https://www.mckinsey.com/capabilities/quantumblack/our-insights/where-ai-agents-pay-off-a-practical-guide-to-the-economics-of-agentic-workflows)
+
 A resource-cost view is useful for comparing workflows. It is not automatically the same as incremental cash flow. Time spent by an existing salaried employee uses capacity even if payroll does not change; paid overtime or a new contractor, by contrast, can create incremental cash expense.
 
 ## 4. A fictional business case

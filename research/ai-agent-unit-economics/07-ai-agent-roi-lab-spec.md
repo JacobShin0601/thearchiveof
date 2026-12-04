@@ -20,3 +20,7 @@ The success input is the fraction completing without fallback, not necessarily t
 - Advanced annual ramp and incremental cash flow, NPV/IRR constraints and payback, alternative assumptions, useful scenario presets, visualizations as scope and mobile layout permit.
 - Independently compare UI, Python and workbook for default and edge cases; ensure no divide-by-zero/NaN, undefined thresholds, no payback, zero volume and negative capacity. Display impossible thresholds without clamping.
 - Build, test narrow and wide viewports, localization, static/no-JS content and draft exclusion. Do not mark implemented merely because this specification exists.
+
+## Implementation update — 2026-12-04
+
+Basic inputs, accessible labels and status messages, a five-year adoption sequence, other annual benefits, explicit extra labor and NPV are implemented. Default UI and workbook agree on five-year NPV KRW 78,886,750.16 at 10% and year-one operating net of KRW 34m. Four JavaScript tests cover the default, zero costs/volume, negative capacity, infeasible realization threshold, invalid inputs and five-year cash flow; the Python suite has six tests. The current five-year UI holds annual volume, success, costs, benefit and wage constant except for adoption; it does not yet implement the full year-by-year advanced specification, IRR, discounted payback, all six presets or visualizations. This is a partial Lab, not final acceptance. A browser-based responsive/accessibility review and automated cross-runtime comparisons are still required.

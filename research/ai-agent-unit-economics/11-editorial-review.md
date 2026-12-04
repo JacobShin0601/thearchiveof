@@ -19,3 +19,11 @@ As of 2026-12-04; not ready for approval or publication.
 - Workbook and generator, workbook/Python/UI parity, and independent financial and editorial reviews remain incomplete.
 - `node --test tests/enterprise-ai-roi.test.mjs`: 3 passed; Python suite: 6 passed previously. `npm run check:pages`: passed. `npm test`: 165 passed, 1 failed because `astro/config` is missing. `npm run build`: failed because `astro` is missing. `npm run check:functions`: failed because `wrangler` is missing. `npm run check:cloudflare`: missing required Cloudflare credentials. Local Node 24 does not meet repo's Node 22 requirement. Re-run in supported environment with installed dependencies and CI secrets; do not assert CI success.
 - No develop/main merge, preview release, production deployment, or external posting.
+
+## 2026-12-04 second implementation update
+
+- The previous commit e5717d9c passed GitHub Actions CI (run 868). It predates the new scenario and workbook; do not infer status for newer commits.
+- Source matrix M9–M11 adds a narrow banking cost estimate, the foundation announcement, and three-company coding-assistant study. Additional research and source-version checks remain necessary.
+- Five-year UI scenario and a 10-sheet single-project workbook were added. Workbook includes editable assumptions, unit economics, five-year cash flow, benefit and cost registers, sensitivity and forecast/actual inputs. It is a template for one project, not portfolio aggregation or optimization; expected risk changes are separate and not automatic cash benefits.
+- Workbook default recalc: 4,100 hours, -16.3265% first-year ROI, 34m annual net cash flow and 78,886,750.16 KRW five-year NPV at 10%. Input realization was changed from 40% to 50%, checked against 4.5918% ROI, then restored; formula error scan and saved formula/style checks passed. Excel-native recalculation and mobile browser rendering remain unverified.
+- The JS scenario includes 5 yearly adoption rates but constant underlying volume, wage, review, costs and recurring other benefits. Advanced pricing, presets, visualizations, IRR and discounted payback remain open. No empirical Monte Carlo claims.

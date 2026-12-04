@@ -24,3 +24,15 @@ export function calculate(input) {
     operatingNet, paybackMonths: operatingNet > 0 ? 12*input.initial/operatingNet : null,
     breakEven: potential > 0 ? total/potential : null};
 }
+
+/** Five year incremental cash scenario, year-end discounting; no automatic tax. */
+export function cashScenario(base, adoptions, rate, otherBenefit, extraLabor) {
+  if (!Array.isArray(adoptions) || adoptions.length !== 5 || !Number.isFinite(rate) || rate <= -1 || !Number.isFinite(otherBenefit) || otherBenefit < 0 || !Number.isFinite(extraLabor) || extraLabor < 0) throw new RangeError('Invalid cash scenario');
+  const flows = adoptions.map(adoption => {
+    const r = calculate({...base, adoption});
+    return Math.max(0,r.potential)*base.realization/100 + otherBenefit-extraLabor-r.recurring;
+  });
+  const npv = -base.initial+flows.reduce((sum,flow,i)=>sum+flow/(1+rate)**(i+1),0);
+  if (![npv,...flows].every(Number.isFinite)) throw new RangeError('Calculation exceeds numeric range');
+  return {flows,npv};
+}
