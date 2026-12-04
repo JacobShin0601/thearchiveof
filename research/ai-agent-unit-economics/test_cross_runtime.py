@@ -33,6 +33,19 @@ class Parity(unittest.TestCase):
                 if p[a] is None: self.assertIsNone(j[b],a)
                 else: self.assertAlmostEqual(p[a],j[b],delta=max(1e-7,abs(p[a])*1e-12),msg=a)
 
+    def test_yearly_cash_flow_parity(self):
+        x = model.Inputs()
+        volumes = [10000,12000,15000,18000,20000]
+        adoption = [.2,.3,.4,.5,.6]
+        fixed = [30000000,31000000,32000000,33000000,34000000]
+        p = model.scenario(x, volumes, adoption, fixed, .10)
+        annual = [dict(volume=v,fixed=f,variable=x.variable_cost) for v,f in zip(volumes,fixed)]
+        code = "import('./src/lib/enterprise-ai-roi.mjs').then(m=>console.log(JSON.stringify(m.cashScenario(m.defaults,[20,30,40,50,60],.1,0,0,JSON.parse(process.argv[1])))))"
+        result = subprocess.run(['node','-e',code,json.dumps(annual)],cwd=repo,check=True,capture_output=True,text=True)
+        j = json.loads(result.stdout)
+        self.assertAlmostEqual(p['npv'],j['npv'],delta=.001)
+        for a,b in zip(p['years'],j['flows']): self.assertAlmostEqual(a['net_cash_flow'],b,delta=.001)
+
     def test_negative_capacity_is_deliberately_different(self):
         x=replace(model.Inputs(),review_hours=1)
         self.assertTrue(model.calculate(x)['negative_capacity_is_cash_assumed'])

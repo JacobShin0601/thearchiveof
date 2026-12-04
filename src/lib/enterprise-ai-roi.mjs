@@ -26,13 +26,25 @@ export function calculate(input) {
 }
 
 /** Five year incremental cash scenario, year-end discounting; no automatic tax. */
-export function cashScenario(base, adoptions, rate, otherBenefit, extraLabor) {
+export function cashScenario(base, adoptions, rate, otherBenefit, extraLabor, annual = null) {
   if (!Array.isArray(adoptions) || adoptions.length !== 5 || !Number.isFinite(rate) || rate <= -1 || !Number.isFinite(otherBenefit) || otherBenefit < 0 || !Number.isFinite(extraLabor) || extraLabor < 0) throw new RangeError('Invalid cash scenario');
-  const flows = adoptions.map(adoption => {
-    const r = calculate({...base, adoption});
+  if (annual !== null && (!Array.isArray(annual) || annual.length !== 5)) throw new RangeError('Invalid annual inputs');
+  const flows = adoptions.map((adoption, index) => {
+    const override = annual?.[index] ?? {};
+    const r = calculate({...base, ...override, adoption});
     return Math.max(0,r.potential)*base.realization/100 + otherBenefit-extraLabor-r.recurring;
   });
   const npv = -base.initial+flows.reduce((sum,flow,i)=>sum+flow/(1+rate)**(i+1),0);
   if (![npv,...flows].every(Number.isFinite)) throw new RangeError('Calculation exceeds numeric range');
   return {flows,npv};
 }
+
+/** Fictional examples for comparison, never industry benchmarks. */
+export const presets = Object.freeze({
+  document: {...defaults},
+  customer: {...defaults,volume:60000,baseline:15,review:3,fallback:15,success:80,variable:1000,initial:70000000,fixed:45000000},
+  coding: {...defaults,volume:6000,baseline:90,review:25,fallback:60,success:75,variable:4500,initial:40000000,fixed:35000000},
+  procurement: {...defaults,volume:3000,baseline:120,review:35,fallback:90,success:70,variable:5000,initial:80000000,fixed:50000000},
+  quality: {...defaults,volume:80000,baseline:8,review:3,fallback:10,success:90,variable:600,initial:120000000,fixed:60000000},
+  research: {...defaults,volume:2500,baseline:180,review:45,fallback:120,success:65,variable:7000,initial:60000000,fixed:40000000},
+});

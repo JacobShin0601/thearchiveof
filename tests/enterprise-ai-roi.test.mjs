@@ -19,3 +19,15 @@ test('five-year cash flows, discounting, and negative capacity cash handling', a
  const b=cashScenario({...defaults,review:60},[60,60,60,60,60],0,0,2000000);near(b.flows[0],-50000000);
  assert.throws(()=>cashScenario(defaults,[60],0,0,0),RangeError);
 });
+
+
+test('annual volume and cost schedules and six valid fictional presets', async()=>{
+ const {cashScenario,presets}=await import('../src/lib/enterprise-ai-roi.mjs');
+ assert.equal(Object.keys(presets).length,6);
+ for(const preset of Object.values(presets)) assert.ok(Number.isFinite(calculate(preset).total));
+ const annual=Array.from({length:5},()=>({volume:10000,variable:3000,fixed:10000000}));
+ const scenario=cashScenario(defaults,[60,60,60,60,60],0,0,0,annual);
+ const expected=calculate({...defaults,...annual[0]}).operatingNet;
+ near(scenario.flows[0],expected); near(scenario.npv,-defaults.initial+5*expected);
+ assert.throws(()=>cashScenario(defaults,[60,60,60,60,60],0,0,0,[{volume:-1}]),RangeError);
+});

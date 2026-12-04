@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import {Workbook, SpreadsheetFile} from '@oai/artifact-tool';
 const out=process.env.AI_ROI_OUTPUT_DIR || './output'; await fs.mkdir(out,{recursive:true});
 const wb=Workbook.create();
-const names=['Project Summary','Assumptions','Unit Economics','Cash Flow','Benefit Register','TCO','Project Register','Scenario Analysis','Actual vs Forecast','README'];
+const names=['Project Summary','Portfolio Summary','Assumptions','Unit Economics','Cash Flow','Benefit Register','TCO','Project Register','Scenario Analysis','Actual vs Forecast','README'];
 for(const n of names) wb.worksheets.add(n);
 const S=n=>wb.worksheets.getItem(n);
 function setup(n,title){const s=S(n);s.showGridLines=false;s.getRange('A:A').format.columnWidth=2.83203125;s.getRange('B:B').format.columnWidth=38;s.getRange('C:H').format.columnWidth=18;s.getRange('B2').values=[[title]];s.getRange('B3').values=[[n]];s.getRange('B2:H2').format.borders={bottom:{style:'thin',color:'#336B87'}};s.getRange('B2').format.font={name:'Helvetica Neue',size:14,bold:true,color:'#233B50'};s.getRange('B3:H30').format.font={name:'Helvetica Neue',size:10};return s;}
@@ -26,7 +26,26 @@ const tco=S('TCO');tco.getRange('B5:B9').values=[['Initial investment'],['Fixed 
 const reg=S('Project Register');reg.getRange('B5:F6').values=[['Project ID','Name','Owner','Status','Notes'],['DEMO-01','Document workflow','Example owner','Pilot','Fictional; one project modeled']];reg.getRange('B6:F6').format.fill='#FFF2CC';
 const scenario=S('Scenario Analysis');scenario.getRange('B5:C5').values=[['Realization factor','First-year ROI']];for(let i=0;i<=10;i++){const r=i+6;scenario.getRange('B'+r).values=[[i/10]];scenario.getRange('C'+r).formulas=[[`=IF('Unit Economics'!C8<0,"n.a.",IFERROR(('Unit Economics'!C8*B${r}-'Unit Economics'!C13)/'Unit Economics'!C13,"n.a."))`]];}scenario.getRange('B6:C16').setNumberFormat('0.0%');scenario.getRange('B19').values=[['One-input sensitivity; other assumptions remain unchanged.']];
 const actual=S('Actual vs Forecast');actual.getRange('B5:D5').values=[['Metric','Forecast','Actual (enter)']];actual.getRange('B6:B9').values=[['Applied tasks'],['Net hours'],['First-year costs (KRW)'],['Cash benefit (KRW)']];for(const [row,ref] of [[6,"'Unit Economics'!C5"],[7,"'Unit Economics'!C6"],[8,"'Unit Economics'!C13"],[9,"'Unit Economics'!C9"]])actual.getRange('C'+row).formulas=[['='+ref]];actual.getRange('D6:D9').format.fill='#FFF2CC';
-const readme=S('README');readme.getRange('B5:B13').values=[['All inputs are fictional and in KRW unless labeled.'],['One project is modeled at a time.'],['Change assumptions and annual cash-flow inputs.'],['Positive capacity is converted using the assumed realization factor.'],['A capacity deficit does not automatically create cash cost.'],['Add paid extra labor to Cash Flow when substantiated.'],['Other benefits must not overlap labor savings or costs.'],['Cash flows are pre-tax unless tax is entered in other cash costs.'],['No macros, external links, industry benchmarks, or portfolio optimizer.']];readme.getRange('B:B').format.columnWidth=80;
+
+const portfolio=S('Portfolio Summary');
+portfolio.getRange('B5:E16').format.rowHeight=14;
+portfolio.getRange('B5:E5').values=[['Project','Financial benefit (KRW)','Direct first-year cost (KRW)','Net before shared cost (KRW)']];
+portfolio.getRange('B6:B10').values=[['Current modeled project'],['Additional project 1'],['Additional project 2'],['Additional project 3'],['Additional project 4']];
+portfolio.getRange('C6').formulas=[["='Cash Flow'!D11+'Cash Flow'!D12"]]; portfolio.getRange('D6').formulas=[["=SUM('Cash Flow'!D8:D10)+'Cash Flow'!D13-'Cash Flow'!C14"]];
+portfolio.getRange('C7:D10').values=[[0,0],[0,0],[0,0],[0,0]];
+portfolio.getRange('C7:D10').format.fill='#FFF2CC';
+for(let i=6;i<=10;i++)portfolio.getRange('E'+i).formulas=[[`=IF(C${i}="n.a.","n.a.",C${i}-D${i})`]];
+portfolio.getRange('B12:B16').values=[['Total benefit'],['Total direct costs'],['Shared platform cost'],['Total net benefit'],['Combined first-year ROI']];
+portfolio.getRange('C12').formulas=[["=SUM(C6:C10)"]];
+portfolio.getRange('C13').formulas=[['=SUM(D6:D10)']];portfolio.getRange('C14').values=[[0]];portfolio.getRange('C14').format.fill='#FFF2CC';
+portfolio.getRange('C15').formulas=[['=IF(C12="n.a.","n.a.",C12-C13-C14)']];
+portfolio.getRange('C16').formulas=[['=IF(C12="n.a.","n.a.",IFERROR(C15/(C13+C14),"n.a."))']];portfolio.getRange('C16').setNumberFormat('0.0%');
+portfolio.getRange('B19').values=[['Enter shared costs once; exclude them from project direct costs.']];
+portfolio.getRange('B20').values=[['Remove overlapping benefits before aggregating. No project selection optimization.']];
+portfolio.getRange('B:B').format.columnWidth=46; portfolio.getRange('C:E').format.columnWidth=25;
+portfolio.getRange('C6:E15').setNumberFormat('#,##0.00;(#,##0.00);-');
+
+const readme=S('README');readme.getRange('B5:B13').values=[['All inputs are fictional and in KRW unless labeled.'],['One project is modeled; add others manually in Portfolio Summary.'],['Change assumptions and annual cash-flow inputs.'],['Positive capacity is converted using the assumed realization factor.'],['A capacity deficit does not automatically create cash cost.'],['Add paid extra labor to Cash Flow when substantiated.'],['Other benefits must not overlap labor savings or costs.'],['Cash flows are pre-tax unless tax is entered in other cash costs.'],['Shared costs must be excluded from project direct costs and entered once.']];readme.getRange('B:B').format.columnWidth=80;
 for (const [sheet,range] of [['Assumptions','C5:C18'],['Unit Economics','C5:C14'],['Unit Economics','C16'],['Cash Flow','C6:H6'],['Cash Flow','C8:H15'],['Benefit Register','C6:G8'],['TCO','C5:C9'],['Actual vs Forecast','C6:D9']]) S(sheet).getRange(range).setNumberFormat('#,##0.00;(#,##0.00);-');
 for(const r of [6,7,11,14,18]) inp.getRange('C'+r).setNumberFormat('0.0%');
 wb.recalculate();
@@ -34,6 +53,9 @@ const near=(actual,expected)=>{if(typeof actual!=='number'||Math.abs(actual-expe
 near(summary.getRange('C8').values[0][0],-16/98);
 inp.getRange('C14').values=[[0.5]]; wb.recalculate(); near(summary.getRange('C8').values[0][0],4.5/98);
 inp.getRange('C14').values=[[0.4]]; wb.recalculate(); near(summary.getRange('C8').values[0][0],-16/98);
+near(portfolio.getRange('C15').values[0][0],-16000000);
+portfolio.getRange('C7:D7').values=[[10000000,4000000]]; portfolio.getRange('C14').values=[[2000000]]; wb.recalculate(); near(portfolio.getRange('C15').values[0][0],-12000000);
+portfolio.getRange('C7:D7').values=[[0,0]]; portfolio.getRange('C14').values=[[0]]; wb.recalculate(); near(portfolio.getRange('C15').values[0][0],-16000000);
 console.log((await wb.inspect({kind:'table',range:'Project Summary!B5:C12',include:'values,formulas',tableMaxRows:12,tableMaxCols:2})).ndjson);
 console.log((await wb.inspect({kind:'match',searchTerm:'#REF!|#DIV/0!|#VALUE!|#NAME\\?|#N/A|#NUM!',options:{useRegex:true,maxResults:100}})).ndjson);
 for(const n of names){try{const preview=await wb.render({sheetName:n,range:'A1:H20',scale:1,format:'png'});await fs.writeFile(`${out}/${n.replaceAll(' ','_')}.png`,new Uint8Array(await preview.arrayBuffer()));}catch(e){console.log('RENDER',n,String(e));}}
