@@ -28,7 +28,7 @@ const loop = ko ? [
 ];
 ---
 {kind === 'boundary' && <figure class="science-figure">
-  <figcaption><span class="eyebrow">{ko ? '책임의 이동 · 개념도' : 'Shifting responsibility · conceptual'}</span><strong>{ko ? '플랫폼이 맡는 일, 팀이 결정하는 일' : 'What the platform provides; what the team decides'}</strong><span>{ko ? '공통 인프라를 위임해도 설계와 검증은 남는다.' : 'Delegating common infrastructure leaves design and verification with the team.'}</span></figcaption>
+  <figcaption><span class="eyebrow">{ko ? '책임의 이동 · 개념도' : 'Shifting responsibility · conceptual'}</span><strong>{ko ? '조합할 수 있는 블록과 팀의 책임' : 'Reusable building blocks and team decisions'}</strong><span>{ko ? '기능을 가져와 연결해도 어떤 정보를 쓰고 어떻게 검증할지는 팀이 결정한다.' : 'Even when capabilities are assembled, the team decides what information to use and how to verify outcomes.'}</span></figcaption>
   <div class="responsibility-head" aria-hidden="true"><span>{ko ? '영역' : 'Area'}</span><span>{ko ? '플랫폼이 지원할 수 있는 일' : 'Potential platform support'}</span><span>{ko ? '팀이 결정해야 할 일' : 'Team decision'}</span></div>
   <div class="responsibility-grid">{boundary.map(([area,platform,team]) => <div class="responsibility-row"><strong>{area}</strong><div><small>{ko?'플랫폼':'Platform'}</small><span>{platform}</span></div><div><small>{ko?'팀':'Team'}</small><span>{team}</span></div></div>)}</div>
   <p class="foot">{ko?'개념적 구분입니다. 실제 지원과 책임은 제품·설정·운영 환경에 따라 달라집니다.':'A conceptual distinction. Actual support and responsibilities vary by product, configuration, and operating environment.'}</p>
