@@ -26,3 +26,9 @@ Prespecify task success as the primary outcome, preference application as a key 
 ## Editorial and implementation limits
 
 The bilingual draft is based on the author's v2 perspective, not a newly performed study. The numerical graphic is synthetic. Research cases are fictional. Confirm the author's personal description and exact memory-profile feature availability before publication. A completed build does not validate product claims. Existing series currently enforces a contiguous learning order; this article is appended as draft 23 under the existing delivery/operations stage rather than changing any earlier post. A separate Agent Science series was not created.
+
+## Reader-focused revision
+
+The Korean and English titles now point toward 2027. The opening condenses Google's naming history into a brief aside: Google's [current product page](https://cloud.google.com/gemini/platform) says Gemini platform, and its [free-program documentation](https://docs.cloud.google.com/free/docs/free-cloud-features) lists Gemini Enterprise Agent Platform and Vertex AI as former names. Other official documentation still uses the longer name; the exact rebrand date has not been verified. The independent Agent Engine naming history is omitted from the opening.
+
+The revised article uses the conditional preference example to connect memory representation and evaluation. The memory visual follows the input, alternative representations and a new task; the responsibility and experimental-loop graphics clarify decisions and sequence. Detailed experimental methods remain in the notes above. The calculator now server-renders its default 95% curve and 20-run point; its default is correct before client JavaScript runs. Interaction tests cover synchronization and bounds. An actual device/browser visual review and author confirmation of personal experience remain necessary before publication.

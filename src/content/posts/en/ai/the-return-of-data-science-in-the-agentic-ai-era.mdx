@@ -1,5 +1,5 @@
 ---
-title: "The Return of Data Science in the Agentic AI Era"
+title: "The Return of Data Science in the Agentic AI Era: Looking Toward 2027"
 subtitle: "The Serverless Moment of Agent Engineering and the Rise of Agent Science"
 description: "Managed agent infrastructure may shift attention toward scientific experiments, memory design and reliable agent behavior."
 publishedDate: 2026-12-04
@@ -25,8 +25,8 @@ localization:
   locale: "en-US"
   strategy: "localized-adaptation"
 references:
-  - title: "Introducing Gemini Enterprise Agent Platform"
-    url: "https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform"
+  - title: "Gemini platform"
+    url: "https://cloud.google.com/gemini/platform"
     publisher: "Google Cloud"
   - title: "Memory Profiles"
     url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/profiles"
@@ -53,7 +53,7 @@ import AgentReliabilitySimulator from '../../../../components/AgentReliabilitySi
   Common infrastructure can take less implementation effort, creating room to study agent behavior. Reliability, memory design and evaluation still require evidence and engineering.
 </AnswerBlock>
 
-It has been a while since I last wrote about agent engineering. After attending [Build with Gemini](https://thearchiveof.com/misc/notes/build-with-gemini-gcp-agent-era/), I wrote about how Google Cloud was preparing for a world of AI agents. Since then, I have spent more time building agents than writing about them.
+It has been a while since I last wrote about agent engineering. After attending [Build with Gemini](https://thearchiveof.com/misc/notes/build-with-gemini-gcp-agent-era/), I wrote about how Google Cloud was preparing for a world of AI agents. Since then, I have spent more time building agents than writing about them. That earlier note considered how Google was preparing to operate agents in organizations; this one asks how such platforms might change a developer’s work and questions.
 
 Whenever I started a new one, familiar questions appeared. Where should conversation history live? How should I distinguish one user's session from another's? Which state needs to survive after a conversation ends? How should the application deliver events to the user while preserving a record of what happened?
 
@@ -61,7 +61,7 @@ Recently, while working with Google's agent platform again, I realized that some
 
 **Is an agent that can remember necessarily an agent that remembers the right things?**
 
-Before that realization, I had to learn a few new names. Just as I was getting comfortable with Vertex AI and Vertex AI Agent Engine, I found myself talking about Gemini Enterprise Agent Platform and Agent Runtime. Google seems determined to make naming part of every cloud engineer's continuing education. Its [April 2026 announcement](https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform) and [naming guide](https://docs.cloud.google.com/gemini-enterprise-agent-platform/vertex-ai-name-changes) explain the transition. The change in responsibility underneath the names is more interesting.
+*(A naming aside: Google Cloud’s Vertex AI became Gemini Enterprise Agent Platform and is now called Gemini platform on some [official pages](https://cloud.google.com/gemini/platform). Keeping up with the names can be a small project of its own.)*
 
 My background includes data science and machine learning, and I have since expanded my work into generative AI and agents. During much of 2026, the work in front of me looked increasingly like software engineering: connecting tools, orchestrating calls, designing backends, and managing state. I enjoyed it. Building the agent's architecture and connecting capabilities to a real task were some of the most interesting parts.
 
@@ -97,7 +97,7 @@ That is a possibility, not an automatic outcome. A team may spend the saved time
 
 There is another trade-off. A managed platform can make it easier to run an experiment while making parts of the system harder to inspect or control. If a memory extraction component changes behind an API, or if a model identifier does not reveal every operational change, we may have excellent experimental infrastructure but imperfect control over the treatment. The platform helps us measure; it does not remove our obligation to understand what can be measured.
 
-Still, the shift in attention is important. Once we no longer need to solve every storage problem from scratch, we can ask a more interesting question: what is worth storing in the first place?
+When teams spend less effort rebuilding common infrastructure, they may have more room to ask which configuration works, whether an improvement is real, and whether it holds for another user or task. These are questions I recognize from data science. Memory offers a first example.
 
 ## When remembering becomes a design problem
 
@@ -113,20 +113,19 @@ What should the agent remember? Both statements matter. The second is a conditio
 
 A profile containing only `preferred_output_language: str` invites a difficult choice. Storing “English” misses the exception. Replacing it with “Korean” may incorrectly change the default for every future report. More fields could encode the distinction, but each additional field adds schema complexity and creates another opportunity for an extraction error. Natural-language memory can preserve the nuance, but the agent still has to retrieve the right fact and interpret it in context. A hybrid could store the default as a field and the exception in natural language, while introducing a new question: what happens when the two conflict?
 
-| Representation | Possible memory | Question it creates |
-|---|---|---|
-| One structured field | Preferred language: Korean | Did the exception overwrite the default? |
-| More detailed schema | Default: English; Korean companies: Korean | How many exceptions should the schema anticipate? |
-| Natural-language memory | English by default; Korean for Korean-company analysis | Will the relevant nuance be retrieved and applied? |
-| Hybrid | Structured default plus a natural-language exception | Which information takes precedence when they disagree? |
+
 
 <AgentScienceVisual kind="memory" language="en" />
 
 These are fictional examples, not experimental results. They illustrate why “more memory” or “more structured memory” is not necessarily better. A useful memory must be accurate, relevant, current, appropriately scoped, and worth the context it consumes.
 
-[Google Cloud Memory Bank](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank) offers a concrete way to think about this problem. Its [Memory Profiles documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/profiles) describes schema-based structured profiles alongside natural-language memories. The documentation says the two can coexist; natural-language retrieval is the default, while structured profiles must be explicitly requested. It also says adding or changing a schema does not automatically backfill profiles from earlier memories. A scope can distinguish memory namespaces, but the application remains responsible for correct identity and authorization.
+[Google Cloud Memory Bank](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank) illustrates a managed service that can support natural-language memories and structured profiles. Storage and retrieval are available, but the developer still decides what information is worth remembering and how to represent it.
 
-Those details are useful, but they do not answer the design question. Which facts deserve a field? What should remain flexible? When should a preference be updated, invalidated, or forgotten? How do we avoid turning a single exceptional request into a permanent rule? And how do we know that retrieving a memory improved the task rather than merely adding plausible-looking context?
+> **Technical note: profile retrieval and schema changes**
+>
+> The [profile documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/profiles) describes natural-language and structured memories coexisting. `RetrieveMemories` returns natural-language memories by default; structured profiles must be explicitly requested. Adding or updating a schema does not automatically backfill profiles from earlier memories. A memory scope also does not replace application-level authentication and authorization.
+
+I used to think first about where to store user information. Once storage and retrieval could be managed, deciding what the agent should remember began to look like the harder question. Which facts deserve a field? What should remain flexible? When should a preference be updated, invalidated, or forgotten? How do we avoid turning a single exceptional request into a permanent rule? And how do we know that retrieving a memory improved the task rather than merely adding plausible-looking context?
 
 The questions remind me of feature engineering. Both concern the selection and representation of information supplied to a model. Yet an agent's context is more dynamic than a fixed feature vector: an action can change the environment, a response can change the user's next request, and a new memory can affect future actions. The system helps create the inputs it will later receive.
 
@@ -142,11 +141,13 @@ Such tools can provide a place to run experiments, record trajectories, and comp
 
 Traditional software tests still matter. An agent should pass deterministic checks for permission boundaries, calculations, and API contracts. But passing those checks does not establish that it will consistently choose the right tools or act sensibly when the environment changes.
 
-I find it useful to separate several questions. **Correctness** asks whether a particular outcome is right. **Consistency** asks how often the system succeeds on repeated attempts. **Reproducibility** asks whether a documented procedure yields a similar conclusion when repeated, even if the individual responses differ. **Robustness** concerns meaningful changes in input or environment; **generalization** concerns cases that were not used to tune the system. **Predictability** concerns whether failures can be anticipated, and **safety** concerns their consequences.
+Suppose the research assistant applies a user's language preference correctly once. Is that enough to say the system works well?
+
+Whether that answer is right is a question of **correctness**. Whether repeated attempts succeed concerns **consistency**; whether performance holds when a request or tool environment changes concerns **robustness**. **Generalization** asks about new users and tasks. **Reproducibility** asks whether a documented procedure yields a similar conclusion when repeated, even if individual responses differ. We must also consider whether failures are predictable and whether their consequences are bounded.
 
 In [Towards a Science of AI Agent Reliability](https://proceedings.mlr.press/v306/rabanser26a.html), Rabanser and colleagues examine consistency, robustness, predictability, and safety rather than relying on a single accuracy score. Their evaluation covered 15 models across two benchmarks; its findings are evidence from those settings, not a universal result for every agent.
 
-Repeated execution provides a simple intuition. [Anthropic distinguishes](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) **pass@k**, the probability of at least one success in k attempts, from **pass^k**, the probability that all k attempts succeed. Suppose a particular task has a 95% chance of success on every independent attempt, with that probability held constant. The probability of 20 successes in 20 attempts is 0.95²⁰, approximately 35.8%.
+Repeated execution provides a simple intuition. Some tasks allow several attempts so long as one result works; others require reliable handling of every customer request. Whether a person can review and recover from failure also matters. [Anthropic distinguishes](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) **pass@k**, the probability of at least one success in k attempts, from **pass^k**, the probability that all k attempts succeed. Suppose a particular task has a 95% chance of success on every independent attempt, with that probability held constant. The probability of 20 successes in 20 attempts is 0.95²⁰, approximately 35.8%.
 
 <AgentReliabilitySimulator language="en" />
 
@@ -170,15 +171,15 @@ These are familiar data science questions. They require hypotheses, controlled c
 
 Traditional data science has never been limited to isolated predictive models. Recommender systems, online experiments, causal studies, and reinforcement learning already deal with feedback and complex environments. The difference is one of emphasis and configuration: in many agent applications, the unit being evaluated is a system composed of a foundation model, instructions, tools, memory, orchestration, state, and an external environment.
 
-| A familiar discipline | A related agent question |
+| A data science question | A related agent question |
 |---|---|
-| Feature selection and representation | Which context and memories should enter the agent's decision? |
-| Model and parameter selection | Which model, tools, architecture, and settings fit the task? |
-| Validation and held-out evaluation | Does the improvement persist on unseen users and tasks? |
-| Ablation and error analysis | Which tool, memory, or context change contributes to an outcome? |
-| Monitoring and drift | Has behavior changed as users, tools, or models change? |
+| What information should a model receive? | Which memories and context should the agent receive? |
+| Is the new model better than the old one? | Did a prompt, tool, or memory configuration improve the outcome? |
+| Does performance hold on new data? | Does it hold for new users and tasks? |
+| Under what conditions do errors occur? | Which tools, states, and environments contribute to failures? |
+| Can the result be checked again? | Does the improvement reproduce as models and environments change? |
 
-These are analogies, not exact equivalences. A trace can show the path an agent took without explaining every internal cause of that behavior. An agent system can be represented conceptually as `Y ~ P(Y | M, P, T, C, O, S, E)`: outcome Y depends on a model, prompt, tools, context and memory, orchestration, initial state, and environment. This is not a fitted statistical model; it is a reminder that changing one component can interact with the others.
+These are conceptual parallels, not exact equivalents. An outcome depends on interactions among the model, instructions, tools, memory, orchestration, state, and environment. A trace can reveal the path taken without explaining every internal cause.
 
 I use *Agent Science* as a working phrase for applying scientific methods to that system. I am not proposing that nobody has studied agents scientifically before. The phrase is useful because it asks us to treat the agent not only as software we ship, but also as behavior we investigate.
 
@@ -195,19 +196,13 @@ Return to the fictional research assistant. Suppose we want to understand which 
 | C | Structured profile only |
 | D | Structured and natural-language hybrid |
 
-All groups would receive the same current-session history. Each would first encounter the same scripted earlier conversations; the no-memory baseline would retain no persistent memory. At evaluation, the prior transcript would not be supplied directly. Only persistent information from previous sessions would differ. We could add a fifth hybrid with an alternative schema after tuning it on development cases; its final evaluation would use a protected holdout.
+Each group would first encounter the same past conversations. Group A would retain no persistent memory. In a new evaluation session, all groups would receive the same current-session history, while the prior transcript would not be supplied directly. The same scenarios could include a changed preference or a conditional exception.
 
-The hypotheses would be deliberately modest. A structured profile might improve recall of predefined attributes. Natural language might preserve exceptions that a schema misses. A hybrid might perform better overall, or it might introduce noise and expense. The ordering could change with the task and the schema. There is no winner until the evidence says there is one. The four groups form a two-by-two design: each memory type is either on or off. A hybrid result above either individual result does not alone demonstrate synergy; interaction depends on the combined effect and the comparison scale.
+We would then check whether the assistant completed the task and applied the relevant preference. Repeated-run consistency, failure types, latency, and cost would matter too. Structured profiles might help with predefined attributes; natural language might retain missing nuance; a hybrid could help or add noise and expense. **There is no predetermined winner.**
 
-The scenarios should include a stated preference, a later correction, a conditional exception, irrelevant information, stale memories, and requests involving another user's data. A primary outcome could be **task success**, defined before testing. Correctly applying a preference would be a key secondary outcome. Extraction, retrieval, and update accuracy would help diagnose why the system succeeded or failed; privacy and permission violations would be guardrails; latency, token consumption, and cost would describe operational trade-offs.
+For illustration, 100 scenarios run five times across four configurations would require 2,000 agent executions. That is a budget example, not a power calculation. Repeated runs on the same task may be correlated, and each run can contain multiple model and tool calls.
 
-The comparison needs two distinct questions. First, which complete configuration performs best as an actual system? That comparison allows each architecture to use its own extraction and retrieval pipeline. Second, which design choice appears responsible for a difference? That requires more controlled ablations—for example, holding the source facts and context budget as constant as practical while varying how they are represented. If extraction, retrieval, and context length all change at once, a result cannot be attributed to schema format alone.
-
-An illustrative budget is 100 scenarios, five runs per scenario, and four primary groups: **2,000 agent executions**. This counts evaluated agent runs, not model API calls: memory formation, graders, simulation, retries and tuning add work and cost. It is arithmetic, not a claim that 100 scenarios provide adequate statistical power. The appropriate sample depends on the effect worth detecting, baseline performance, variation, cost, and the desired confidence and power. Repeated runs of the same task are related observations. A paired analysis across common cases, task-level cluster bootstrap, or a hierarchical model may be appropriate. Report effect sizes and uncertainty alongside task-level distributions and failure modes.
-
-Even the holdout must match the question. A held-out task for an already-seen user tests a different kind of generalization from a held-out user, and both differ from an unseen environment. If the same user's preferences appear in development and evaluation, the split may overstate generalization to new users. If a holdout is repeatedly consulted while tuning, it gradually becomes another development set.
-
-Finally, we need humility about control. We can record the model identifier, prompts, tool versions, memory state, and time; freeze tool responses where practical; and repeat the procedure. We may still be unable to reconstruct every hosted component exactly. In that case, reproducibility becomes a layered goal: document the conditions, recreate the controllable environment, compare outcome distributions, and then revalidate under real operating conditions. A controlled experiment is useful precisely because it also makes its remaining uncertainties visible.
+If extraction and retrieval pipelines change along with the schema, a system comparison cannot attribute any difference to the schema alone. Understanding the cause requires additional controlled experiments, protected evaluation cases, and trustworthy grading. This is a proposed study, not an experiment I have performed. The point is to ask under which conditions a memory helps—and then test the answer.
 
 ## Abstraction changes the work; it does not eliminate it
 
@@ -226,5 +221,7 @@ Now I find myself returning to questions that feel familiar from data science. W
 The subject has changed. We are increasingly studying systems that can remember, call tools, affect an environment, and alter the context of their next decision. The scientific methods we bring to them must adapt to those properties.
 
 The important question is no longer only whether we can build an agent. It is whether we can explain, measure, and improve the way that agent behaves.
+
+Going forward, I want to spend as much attention on understanding when the agents I build succeed and fail as I do on building the next one.
 
 For me, 2026 was largely about learning how to build agents. I suspect 2027 will increasingly be about learning how to understand them.
